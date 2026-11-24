@@ -55,3 +55,11 @@ logs/
 
 # PyInstaller sidecar work dir
 build-sidecar/
+
+# Local YouTube tracking & media exports (never commit)
+docs/youtube/
+*.mp4
+*.mkv
+*.mov
+*.wav
+
