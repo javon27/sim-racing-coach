@@ -158,3 +158,24 @@ def test_put_partial_driver_preserves_siblings(tmp_path, monkeypatch, mem_keyrin
         "balance_preference": "neutral",
         "risk_tolerance": "high",
     }
+
+
+def test_report_bug_opens_fixed_prefilled_github_issue(tmp_path, monkeypatch, mem_keyring):
+    import webbrowser
+    from urllib.parse import parse_qs, urlsplit
+    opened = []
+    monkeypatch.setattr(webbrowser, "open", opened.append)
+    c, _ = _client(tmp_path, monkeypatch, mem_keyring)
+    url = c.post("/report-bug").json()["url"]
+    assert opened == [url]
+    parts = urlsplit(url)
+    assert (parts.scheme, parts.netloc, parts.path) == (
+        "https", "github.com", "/javon27/sim-racing-coach/issues/new")
+    q = parse_qs(parts.query)
+    assert q["labels"] == ["bug"]
+    assert "Nestor version:" in q["body"][0] and "Export" in q["body"][0]
+    # no local path (user name) leaks into the issue; the only path is the literal
+    # %APPDATA% one, never an expanded drive path
+    from pathlib import Path
+    assert str(tmp_path) not in url and str(Path.home()) not in q["body"][0]
+    assert ":\\" not in q["body"][0]
