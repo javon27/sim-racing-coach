@@ -88,7 +88,7 @@
       return {
         label: "No telemetry plugin",
         cls: "warn",
-        title: "LMU is running but the rF2 Shared Memory Map Plugin isn't loaded, so no live telemetry. See Getting started in the README.",
+        title: "LMU is running but the rF2 Shared Memory Map Plugin isn't loaded (missing, disabled, or an incompatible version), so no live telemetry. See Getting started in the README.",
       };
     return status?.lmu_connected
       ? { label: "In menus", cls: "idle" }

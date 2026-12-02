@@ -756,10 +756,14 @@ def read_session_track_car() -> tuple[str, str] | None:
     )
 
 
-def plugin_present() -> bool:
+def plugin_present() -> bool | None:
     """True when the rF2 Shared Memory Map Plugin's scoring buffer exists. With
     LMU's REST API up but this False, the plugin isn't installed/enabled -- the
-    "stuck in menus" case a fresh install without CrewChief/SimHub hits."""
+    "stuck in menus" case a fresh install without CrewChief/SimHub hits. None
+    (unknown) when the LMU process is gone: REST trusts a probe for 2 s after LMU
+    exits, and that window must not read as "plugin missing"."""
+    if not _lmu_alive():
+        return None
     try:
         _, handle = open_first_available(SCORING_CANDIDATES, C.sizeof(rF2Scoring))
     except RuntimeError:
@@ -1106,6 +1110,7 @@ class LmuSource:
                 "LMU shared memory not found (is LMU running? did an update "
                 f"rename the interface?): {exc}"
             ) from exc
+        logging.getLogger(__name__).info("live capture connected (%s)", scoring_name)
 
         period = 1.0 / self.poll_hz
         while True:

@@ -51,6 +51,7 @@
 
   let confirmingReset = $state(false);
   let resetStatus: string | null = $state(null);
+  let bugLinkShown = $state(false);
 
   let importStatus: string | null = $state(null);
   let importing = $state(false);
@@ -1164,9 +1165,12 @@
       <div class="field">
         <span class="lbl">Report a bug<InfoTip text="Opens a prefilled GitHub issue. Attach the session's Export zip (Sessions screen) or server.log." /></span>
         <div class="control">
-          <button type="button" onclick={() => reportBug().catch(() => {})}>Report a bug</button>
+          <button type="button" onclick={() => reportBug().then(() => (bugLinkShown = false), () => (bugLinkShown = true))}>Report a bug</button>
         </div>
       </div>
+      {#if bugLinkShown}
+        <p class="status">Couldn't open the browser. Report it at github.com/javon27/sim-racing-coach/issues</p>
+      {/if}
     </section>
   {/if}
   </div>

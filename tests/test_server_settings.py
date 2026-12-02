@@ -174,4 +174,8 @@ def test_report_bug_opens_fixed_prefilled_github_issue(tmp_path, monkeypatch, me
     q = parse_qs(parts.query)
     assert q["labels"] == ["bug"]
     assert "Nestor version:" in q["body"][0] and "Export" in q["body"][0]
-    assert str(tmp_path) not in url  # no local path (user name) leaks into the issue
+    # no local path (user name) leaks into the issue; the only path is the literal
+    # %APPDATA% one, never an expanded drive path
+    from pathlib import Path
+    assert str(tmp_path) not in url and str(Path.home()) not in q["body"][0]
+    assert ":\\" not in q["body"][0]

@@ -82,6 +82,12 @@ describe("SessionBar", () => {
     expect(screen.queryByText("In menus")).toBeNull();
     view.unmount();
 
+    // Unknown (LMU just exited / read error) never accuses the plugin.
+    view = render(SessionBar);
+    pushStatus({ track: null, car: null, activity: null, smm_found: null });
+    expect(await screen.findByText("In menus")).toBeTruthy();
+    view.unmount();
+
     render(SessionBar);
     pushStatus({ track: null, car: null, activity: null, lmu_connected: false });
     expect(await screen.findByText("LMU offline")).toBeTruthy();

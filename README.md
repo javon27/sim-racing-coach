@@ -22,8 +22,9 @@ If it helps your driving, you can [leave a tip on Ko-fi](https://ko-fi.com/javon
    live telemetry. CrewChief and SimHub install it, so if you run either you likely
    have it already. Otherwise copy `rF2SharedMemoryMapPlugin64.dll` (from the
    [plugin's releases](https://github.com/TheIronWolfModding/rF2SharedMemoryMapPlugin/releases))
-   into `Le Mans Ultimate\Plugins\`, then set `" Enabled": 1` for it in
-   `Le Mans Ultimate\UserData\player\CustomPluginVariables.JSON` and restart LMU.
+   into `Le Mans Ultimate\Plugins\` and start LMU once so it adds the plugin's entry
+   to `Le Mans Ultimate\UserData\player\CustomPluginVariables.JSON`. Set
+   `" Enabled": 1` in that entry and restart LMU.
    Without it the status bar shows **No telemetry plugin**.
 4. Start LMU and drive. Laps are captured automatically; ask the coach between laps.
 

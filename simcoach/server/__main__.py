@@ -52,18 +52,19 @@ def build_app():
     def _capture_forever():
         # LMU may not be running yet (or drops mid-session) -- wait and reopen
         # rather than dying, and never let a failure here block/crash the sidecar.
-        last = None  # log a failure once per change, not every 3 s retry
+        # Log a failure once per change of message, not every 3 s retry; the
+        # reconnect is logged by LmuSource.laps() when the buffers open.
+        # ponytail: a disconnect whose message equals the last failure isn't
+        # re-logged; the connect line in between still marks the cycle.
+        last = None
         while True:
             try:
                 _capture_loop(LmuSource(), store, app.state)
-                err = None
+                last = None
             except Exception as exc:
-                err = str(exc)
-                if err != last:
-                    logging.getLogger(__name__).warning("live capture unavailable: %s", err)
-            if last and not err:
-                logging.getLogger(__name__).info("live capture reconnected")
-            last = err
+                if str(exc) != last:
+                    logging.getLogger(__name__).warning("live capture unavailable: %s", exc)
+                last = str(exc)
             time.sleep(3)
 
     app.state.capture_thread = threading.Thread(target=_capture_forever, daemon=True)

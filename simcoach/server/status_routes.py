@@ -26,9 +26,9 @@ def register(app, deps) -> None:
         try:
             from ..lmu.smm import plugin_present, read_live_status
             live = read_live_status()  # {track, car, state} | None
-            smm_found = live is not None or plugin_present()
+            smm_found = True if live is not None else plugin_present()
         except Exception:
-            live, smm_found = None, False
+            live, smm_found = None, None  # unknown, never "plugin missing" on a read bug
         live_tc = (live["track"], live["car"]) if live else None
         latest = app.state.latest
         base = _read_live_base() if live else None  # one SMM read for both uses below
@@ -65,7 +65,7 @@ def register(app, deps) -> None:
             "has_map": _has_canonical(*_live_map_key(track, car)),
             "lmu_connected": _ensure_rest() is not None,
             # the rF2 shared-memory plugin's buffers exist; False with lmu_connected
-            # True = plugin missing, not "in menus"
+            # True = plugin missing, not "in menus"; None = can't tell
             "smm_found": smm_found,
             "session_id": session_id,
             "lap_id": lap_id,

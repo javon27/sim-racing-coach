@@ -339,9 +339,20 @@ def test_status_smm_found_tells_plugin_missing_from_menus(tmp_path, monkeypatch)
     monkeypatch.setattr(smm, "plugin_present", lambda: True)
     assert c.get("/status").json()["smm_found"] is True
 
+    # A read bug is "unknown", never "plugin missing".
+    def boom():
+        raise ValueError("decode bug")
+    monkeypatch.setattr(smm, "read_live_status", boom)
+    assert c.get("/status").json()["smm_found"] is None
+
 
 def test_plugin_present_reflects_the_scoring_mapping(monkeypatch):
     from simcoach.lmu import smm
+
+    # LMU's process gone (REST still trusted for ~2 s): unknown, not "missing".
+    monkeypatch.setattr(smm, "_lmu_alive", lambda: False)
+    assert smm.plugin_present() is None
+    monkeypatch.setattr(smm, "_lmu_alive", lambda: True)
 
     class H:
         closed = False

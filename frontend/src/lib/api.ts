@@ -19,8 +19,9 @@ export interface StatusResponse {
   activity: "track" | "pits" | "garage" | null;
   has_map: boolean;
   lmu_connected: boolean;
-  // The rF2 shared-memory plugin's buffers exist (false + lmu_connected = plugin missing).
-  smm_found?: boolean;
+  // The rF2 shared-memory plugin's buffers exist (false + lmu_connected = plugin
+  // missing; null = can't tell, e.g. LMU just exited).
+  smm_found?: boolean | null;
   session_id: string | null;
   lap_id: number | null;
 }
