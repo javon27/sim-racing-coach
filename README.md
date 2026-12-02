@@ -19,8 +19,8 @@ If it helps your driving, you can [leave a tip on Ko-fi](https://ko-fi.com/javon
 2. Open **Settings → AI / Coach**, paste your own [Anthropic API key](https://console.anthropic.com/)
    and pick a model.
 3. Make sure LMU loads the **rF2 Shared Memory Map Plugin**, which is how Nestor reads
-   live telemetry. CrewChief and SimHub install it, so if you run either you likely
-   have it already. Otherwise copy `rF2SharedMemoryMapPlugin64.dll` (from the
+   live telemetry. Having CrewChief working is **not** a sign you have it: it can read
+   LMU without this plugin. Copy `rF2SharedMemoryMapPlugin64.dll` (from the
    [plugin's releases](https://github.com/TheIronWolfModding/rF2SharedMemoryMapPlugin/releases))
    into `Le Mans Ultimate\Plugins\` and start LMU once so it adds the plugin's entry
    to `Le Mans Ultimate\UserData\player\CustomPluginVariables.JSON`. Set
