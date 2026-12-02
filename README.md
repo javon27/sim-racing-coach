@@ -18,7 +18,17 @@ If it helps your driving, you can [leave a tip on Ko-fi](https://ko-fi.com/javon
    (MSI or NSIS installer), or build from source (below).
 2. Open **Settings → AI / Coach**, paste your own [Anthropic API key](https://console.anthropic.com/)
    and pick a model.
-3. Start LMU and drive. Laps are captured automatically; ask the coach between laps.
+3. Make sure LMU loads the **rF2 Shared Memory Map Plugin**, which is how Nestor reads
+   live telemetry. CrewChief and SimHub install it, so if you run either you likely
+   have it already. Otherwise copy `rF2SharedMemoryMapPlugin64.dll` (from the
+   [plugin's releases](https://github.com/TheIronWolfModding/rF2SharedMemoryMapPlugin/releases))
+   into `Le Mans Ultimate\Plugins\`, then set `" Enabled": 1` for it in
+   `Le Mans Ultimate\UserData\player\CustomPluginVariables.JSON` and restart LMU.
+   Without it the status bar shows **No telemetry plugin**.
+4. Start LMU and drive. Laps are captured automatically; ask the coach between laps.
+
+Found a bug? **Settings → About → Report a bug** opens a prefilled GitHub issue;
+attach the session's **Export** zip from the Sessions screen.
 
 **Bring your own key.** Nestor has no server and no account: the coach calls the
 Anthropic API directly with your key, which is stored in the Windows Credential

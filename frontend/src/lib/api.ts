@@ -19,6 +19,8 @@ export interface StatusResponse {
   activity: "track" | "pits" | "garage" | null;
   has_map: boolean;
   lmu_connected: boolean;
+  // The rF2 shared-memory plugin's buffers exist (false + lmu_connected = plugin missing).
+  smm_found?: boolean;
   session_id: string | null;
   lap_id: number | null;
 }
@@ -589,6 +591,11 @@ export function getChatUsage(chatId: string): Promise<ChatUsageResponse> {
 
 export function getSettings(): Promise<SettingsResponse> {
   return request<SettingsResponse>("/settings");
+}
+
+/** Open a prefilled GitHub bug report in the default browser (the sidecar opens it). */
+export function reportBug(): Promise<{ url: string }> {
+  return request<{ url: string }>("/report-bug", { method: "POST" });
 }
 
 export function getSetup(): Promise<Record<string, unknown>> {

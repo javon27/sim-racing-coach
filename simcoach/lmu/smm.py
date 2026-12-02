@@ -756,6 +756,18 @@ def read_session_track_car() -> tuple[str, str] | None:
     )
 
 
+def plugin_present() -> bool:
+    """True when the rF2 Shared Memory Map Plugin's scoring buffer exists. With
+    LMU's REST API up but this False, the plugin isn't installed/enabled -- the
+    "stuck in menus" case a fresh install without CrewChief/SimHub hits."""
+    try:
+        _, handle = open_first_available(SCORING_CANDIDATES, C.sizeof(rF2Scoring))
+    except RuntimeError:
+        return False
+    handle.close()
+    return True
+
+
 def read_live_status() -> dict | None:
     """Coarse LIVE driving state straight from scoring, independent of whether a
     lap has been captured yet — so the UI can show on-track/garage/pits the moment

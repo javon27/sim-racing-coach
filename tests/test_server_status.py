@@ -52,11 +52,12 @@ def test_status_offline_shape(tmp_path, monkeypatch):
     # reads live state and would report the real session.
     from simcoach.lmu import smm
     monkeypatch.setattr(smm, "read_live_status", lambda: None)
+    monkeypatch.setattr(smm, "plugin_present", lambda: False)
     r = _tc(tmp_path).get("/status")
     assert r.status_code == 200
     b = r.json()
     assert set(b) == {"track", "car", "car_model", "on_track", "activity", "has_map",
-                      "lmu_connected", "session_id", "lap_id"}
+                      "lmu_connected", "smm_found", "session_id", "lap_id"}
     assert b["has_map"] is False and b["lmu_connected"] is False
     assert b["on_track"] is False and b["activity"] is None
     assert b["session_id"] is None and b["lap_id"] is None
@@ -317,3 +318,41 @@ def test_status_probe_bounded_by_probe_timeout_not_a_full_hang(tmp_path, monkeyp
     elapsed = time.monotonic() - start
     assert b["lmu_connected"] is False
     assert elapsed < 0.25  # well under the fake's 0.3s hang -- proves probe_timeout was honored
+
+
+def test_status_smm_found_tells_plugin_missing_from_menus(tmp_path, monkeypatch):
+    # LMU's REST answers but no live player: "plugin missing" (no rF2SMMP buffers)
+    # must be distinguishable from "in menus" (buffers exist, no session).
+    from simcoach.lmu import smm
+
+    class Rest:
+        def get_setup(self, probe_timeout=None):
+            return {}
+
+    monkeypatch.setattr(smm, "read_live_status", lambda: None)
+    store = LapStore(str(tmp_path / "c.sqlite"), str(tmp_path / "data"))
+    c = TestClient(create_app(store, Coach(FakeModel()), rest_factory=Rest),
+                   base_url="http://127.0.0.1")
+    monkeypatch.setattr(smm, "plugin_present", lambda: False)
+    b = c.get("/status").json()
+    assert b["lmu_connected"] is True and b["smm_found"] is False
+    monkeypatch.setattr(smm, "plugin_present", lambda: True)
+    assert c.get("/status").json()["smm_found"] is True
+
+
+def test_plugin_present_reflects_the_scoring_mapping(monkeypatch):
+    from simcoach.lmu import smm
+
+    class H:
+        closed = False
+
+        def close(self):
+            H.closed = True
+
+    monkeypatch.setattr(smm, "open_first_available", lambda *a, **k: ("x", H()))
+    assert smm.plugin_present() is True and H.closed
+
+    def missing(*a, **k):
+        raise RuntimeError("no candidate shared-memory mapping opened")
+    monkeypatch.setattr(smm, "open_first_available", missing)
+    assert smm.plugin_present() is False

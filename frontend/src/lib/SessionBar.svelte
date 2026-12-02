@@ -84,6 +84,12 @@
       case "garage":
         return { label: "Garage", cls: "warn" };
     }
+    if (status?.lmu_connected && status.smm_found === false)
+      return {
+        label: "No telemetry plugin",
+        cls: "warn",
+        title: "LMU is running but the rF2 Shared Memory Map Plugin isn't loaded, so no live telemetry. See Getting started in the README.",
+      };
     return status?.lmu_connected
       ? { label: "In menus", cls: "idle" }
       : { label: "LMU offline", cls: "off" };
@@ -96,7 +102,7 @@
     <span class="sub">AI Sim Racing Coach</span>
   </div>
   {#if phase === "ok"}
-    <div class="game-status {gameStatus.cls}">
+    <div class="game-status {gameStatus.cls}" title={gameStatus.title}>
       <span class="ind"></span>{gameStatus.label}
     </div>
   {:else if phase === "connecting"}

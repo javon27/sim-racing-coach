@@ -75,6 +75,13 @@ describe("SessionBar", () => {
     expect(await screen.findByText("In menus")).toBeTruthy();
     view.unmount();
 
+    // LMU up but the rF2 shared-memory plugin isn't loaded: say so, not "In menus".
+    view = render(SessionBar);
+    pushStatus({ track: null, car: null, activity: null, smm_found: false });
+    expect(await screen.findByText("No telemetry plugin")).toBeTruthy();
+    expect(screen.queryByText("In menus")).toBeNull();
+    view.unmount();
+
     render(SessionBar);
     pushStatus({ track: null, car: null, activity: null, lmu_connected: false });
     expect(await screen.findByText("LMU offline")).toBeTruthy();

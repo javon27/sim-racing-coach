@@ -60,6 +60,28 @@ def register(app, deps) -> None:
     def get_settings():
         return _settings_view()
 
+    @app.post("/report-bug")
+    def report_bug():
+        """Open a prefilled GitHub bug report in the default browser. Fixed URL only:
+        no caller-supplied link is ever opened."""
+        import webbrowser
+        from urllib.parse import urlencode
+        s = _settings_view()
+        body = (
+            "**What happened**\n\n\n**What you expected**\n\n\n**Steps to reproduce**\n\n\n"
+            "**Context**\n"
+            f"- Nestor version: {s['app_version']}\n"
+            f"- LMU build: {s.get('lmu_build') or 'unknown'}\n"
+            "- Track / car / session type (practice, quali, race; online or offline):\n\n"
+            "**Attach** (drag files into this box):\n"
+            "- The session's debug bundle: Sessions screen → Export button on the session's row\n"
+            "- Or the log: `%APPDATA%\\SimCoach\\logs\\server.log`\n"
+        )
+        url = "https://github.com/javon27/sim-racing-coach/issues/new?" + urlencode(
+            {"labels": "bug", "body": body})
+        webbrowser.open(url)
+        return {"url": url}
+
     _MAX_SETTINGS_BODY_BYTES = 64 * 1024  # #10: no legitimate settings body is anywhere close
 
     def _whitelist_settings(body: dict) -> dict:

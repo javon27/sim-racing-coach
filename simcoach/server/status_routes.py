@@ -24,10 +24,11 @@ def register(app, deps) -> None:
         # moves to another track/car it's stale, so drop it (else we'd report the old
         # track and, worse, map the new track under the old slug).
         try:
-            from ..lmu.smm import read_live_status
+            from ..lmu.smm import plugin_present, read_live_status
             live = read_live_status()  # {track, car, state} | None
+            smm_found = live is not None or plugin_present()
         except Exception:
-            live = None
+            live, smm_found = None, False
         live_tc = (live["track"], live["car"]) if live else None
         latest = app.state.latest
         base = _read_live_base() if live else None  # one SMM read for both uses below
@@ -63,6 +64,9 @@ def register(app, deps) -> None:
             "activity": activity,
             "has_map": _has_canonical(*_live_map_key(track, car)),
             "lmu_connected": _ensure_rest() is not None,
+            # the rF2 shared-memory plugin's buffers exist; False with lmu_connected
+            # True = plugin missing, not "in menus"
+            "smm_found": smm_found,
             "session_id": session_id,
             "lap_id": lap_id,
         }

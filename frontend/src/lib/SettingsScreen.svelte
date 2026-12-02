@@ -20,6 +20,7 @@
     kokoroSetup,
     ttsCacheStats,
     ttsCacheClear,
+    reportBug,
     type SettingsResponse,
     type IngestResult,
     type DriverProfileData,
@@ -1159,6 +1160,12 @@
       <div class="field">
         <span class="lbl">API key</span>
         <div class="control"><span class="val">{settings.api_key_set ? "set ✓" : "not set"}</span></div>
+      </div>
+      <div class="field">
+        <span class="lbl">Report a bug<InfoTip text="Opens a prefilled GitHub issue. Attach the session's Export zip (Sessions screen) or server.log." /></span>
+        <div class="control">
+          <button type="button" onclick={() => reportBug().catch(() => {})}>Report a bug</button>
+        </div>
       </div>
     </section>
   {/if}
