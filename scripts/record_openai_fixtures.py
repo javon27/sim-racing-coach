@@ -6,25 +6,34 @@ Key comes from simcoach.secrets.get_api_key("openai") (never printed or written)
 
 CONFIRMED FACTS (recorded 2026-12-02, openai SDK 3.62.2, model gpt-6-luna)
 - usage fields: input_tokens, output_tokens, total_tokens,
-  input_tokens_details.cached_tokens, output_tokens_details.reasoning_tokens (0 seen).
+  input_tokens_details.cached_tokens, output_tokens_details.reasoning_tokens.
 - cache WRITE count exists: input_tokens_details.cache_write_tokens (+ cache_write_tokens_details
   {ttl_30m_tokens, ttl_12h_tokens}). Probe call 1: cache_write_tokens=4537, cached_tokens=0.
 - cache hit: probe call 2 (identical request, store=False) had cached_tokens=4537 > 0,
   cache_write_tokens=0. input_tokens is the TOTAL (4663 both calls), cached is a subset.
-- tool_choice="required" SUCCEEDED with reasoning effort "low" (output: one function_call item,
-  no reasoning item emitted at low effort in these recordings).
-- status "completed" seen on every call; incomplete_details was None every time (the
-  non-None shape was NOT observed, so its reason field is unconfirmed).
+- tool_choice="required" SUCCEEDED with reasoning effort "low" (one function_call item).
+- reasoning items DO occur: classify.json output[0] is type "reasoning" with non-empty
+  encrypted_content, summary=[], status=None, reasoning_tokens=54. reasoning_tokens varies
+  (0 on the forced-tool calls, 54 on classify): never assume 0.
+- NOT recorded: a reasoning item BEFORE a function_call. With tool_choice="required", 3
+  attempts (effort medium, high, high) all returned only [function_call], so
+  stream_tool_call_reasoning.json does not exist. Replay of reasoning + function_call_output
+  is therefore unverified against the live API (only function_call + output was verified).
+- status "completed" seen on every call; incomplete_details was never non-None (its reason
+  field is unconfirmed): treat it defensively.
 - cache routing: prompt_cache_key="fixture-probe" accepted by Responses.create (SDK also has
   prompt_cache_options and prompt_cache_retention).
+- stream_tool_call turn1 ran warm (cached 4537, write 0): cache_probe.first is the only
+  cold-write sample.
 - Gotcha: SDK model_dump of output items has None extras (async_, caller, namespace) and
   parsed_arguments; sending them back as input 400s ("Unknown parameter input[1].async_"),
-  so turn-2 input strips None values and parsed_arguments.
+  so strip None values and parsed_arguments (replay_items) before ANY replay.
 - Gotcha: text.format json_object requires the word "json" in the input messages.
 - stream_tool_call.json is {"turn1": <streamed call>, "turn2": <streamed call>}.
 """
 import json
 import pathlib
+import sys
 
 import openai
 
@@ -62,8 +71,37 @@ def stream(client, **kw):
     return {"request": kw, "events": events, "final": final}
 
 
+def replay_items(final):
+    # SDK dumps carry None-valued extras (async_, caller, namespace) and parsed_arguments
+    return [{k: v for k, v in i.items() if v is not None and k != "parsed_arguments"}
+            for i in final["output"]]
+
+
+def record_reasoning(client):
+    """Reasoning item before a function_call, replayed on turn 2. Up to 3 attempts."""
+    q = "Which corner costs me most time? First check the session status with your tool."
+    for effort in ("medium", "high", "high"):
+        base = {**BASE, "reasoning": {"effort": effort}}
+        t1 = stream(client, **base, instructions=INSTR, input=q, tools=[TOOL],
+                    tool_choice="required")
+        kinds = [i["type"] for i in t1["final"]["output"]]
+        print(effort, kinds)
+        if "reasoning" not in kinds:
+            continue
+        call = next(i for i in t1["final"]["output"] if i["type"] == "function_call")
+        t2 = stream(client, **base, instructions=INSTR, tools=[TOOL], input=[
+            {"role": "user", "content": q}, *replay_items(t1["final"]),
+            {"type": "function_call_output", "call_id": call["call_id"],
+             "output": "Session: Spa, Toyota GR010, lap 7, dry, 24C track."}])
+        dump("stream_tool_call_reasoning.json", {"turn1": t1, "turn2": t2})
+        return
+    print("no reasoning item appeared in 3 attempts")
+
+
 def main():
     client = openai.OpenAI(api_key=get_api_key("openai"))
+    if sys.argv[1:] == ["reasoning"]:  # only the reasoning fixture (saves API spend)
+        return record_reasoning(client)
     dump("stream_text.json", stream(
         client, **BASE, instructions="You are a terse racing coach.",
         input="In one sentence, what is trail braking?"))
@@ -71,9 +109,7 @@ def main():
     req1 = dict(BASE, instructions=INSTR, input=Q_TOOL, tools=[TOOL], tool_choice="required")
     t1 = stream(client, **req1)
     dump("stream_tool_call.json", {"turn1": t1, "turn2": None})
-    # SDK dumps carry None-valued extras (async_, parsed_arguments) the API rejects on input
-    out_items = [{k: v for k, v in i.items() if v is not None and k != "parsed_arguments"}
-                 for i in t1["final"]["output"]]
+    out_items = replay_items(t1["final"])
     call = next(i for i in out_items if i["type"] == "function_call")
     req2 = dict(BASE, instructions=INSTR, tools=[TOOL], input=[
         {"role": "user", "content": Q_TOOL}, *out_items,
