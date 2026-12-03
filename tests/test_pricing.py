@@ -95,3 +95,14 @@ def test_prices_are_four_positive_rates_with_output_dearer_than_input():
         assert all(r > 0 for r in rates), mid
         assert rates[1] > rates[0], mid        # output always costs more than input
         assert rates[2] < rates[0], mid        # cache reads are the cheap bucket
+
+
+def test_openai_prices():
+    from simcoach.model.factory import TIERS
+
+    u = TokenUsage(input=1_000_000, output=1_000_000, cache_read=1_000_000)
+    assert estimate_cost(u, "gpt-6.2-sol") == pytest.approx(2.00 + 10.00 + 0.10)
+    # cache_write is the 30m-TTL write rate (1.25x input), the default TTL.
+    assert estimate_cost({"cache_write": 1_000_000}, "gpt-6.2-sol") == pytest.approx(2.50)
+    for model_id in TIERS["openai"].values():
+        assert estimate_cost({"input": 1}, model_id) is not None

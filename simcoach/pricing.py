@@ -1,4 +1,4 @@
-"""Claude API prices and the cost estimate built from them.
+"""Claude and OpenAI API prices and the cost estimate built from them.
 
 This module is the ONE place a dollar-per-token figure appears. Nothing else —
 not the server, not the frontend — may hold a rate; they receive a computed
@@ -22,6 +22,13 @@ number. `ponytail:` prices drift, so keep the table here and update it here.
     not 1.25x: if anything ever passes `ttl: "1h"`, price it at 2x rather
     than reusing this column, or the meter under-reports those writes by 37.5%.
 
+    OpenAI rows (gpt-*): Standard tier, short context (<=272K input), read
+    2026-12-02 from https://developers.openai.com/api/docs/pricing. cache_write
+    is that page's "30m write" column (1.25x input, same ratio as Claude's
+    5-minute write) -- 30m is OpenAI's default cache TTL. The "12h write"
+    column is 2x input and is not represented here, same caveat as Claude's 1h.
+    Long-context (>272K) rates are not modeled.
+
 Unknown model -> None, never 0.0: a fabricated $0 is a lie a BYO-key driver
 would act on. A genuinely free provider (the fake model, a future local model)
 returns 0.0 — that is an arithmetic fact, and it is the UI's job to render it
@@ -36,6 +43,10 @@ PRICES: dict[str, tuple[float, float, float, float]] = {
     "claude-opus-5":    (5.00, 25.00, 0.50, 6.25),
     "claude-sonnet-5":  (2.00, 10.00, 0.20, 2.50),
     "claude-haiku-4-5": (1.00,  5.00, 0.10, 1.25),
+    "gpt-6.2-astra":    (8.00, 40.00, 0.40, 10.00),
+    "gpt-6.2-sol":      (2.00, 10.00, 0.10, 2.50),
+    "gpt-6.1-terra":    (1.00,  5.00, 0.05, 1.25),
+    "gpt-6-luna":       (0.10,  0.50, 0.01, 0.125),
 }
 
 # Providers that cost nothing in API dollars. Not in PRICES — they have no rates.
