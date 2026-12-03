@@ -122,3 +122,5 @@ def test_scrub_covers_openai_keys_and_spares_prose():
               "sk-proj-****abcd", "sk-proj-" + "*" * 40 + "abcd", KEY):
         assert s(f"Incorrect API key provided: {k}.") == "Incorrect API key provided: [redacted key]."
     assert s("risk-free task-management sk-learn") == "risk-free task-management sk-learn"
+    # a key glued to a word char (no word boundary before sk-) is still redacted
+    assert s("x_sk-proj-AbCdEf0123456789AbCdEf0123456789") == "x_[redacted key]"

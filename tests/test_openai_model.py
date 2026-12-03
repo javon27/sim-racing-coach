@@ -355,7 +355,7 @@ def test_api_errors_map_to_user_messages(exc, needle):
     with pytest.raises(CoachUserError, match=needle) as ei:
         _run(_model([exc]))
     assert "OpenAI" in str(ei.value) and "SECRET" not in str(ei.value)
-    assert ei.value.__cause__ is exc
+    assert ei.value.__cause__ is None  # the SDK chain can carry a key into the log
     with pytest.raises(CoachUserError, match=needle):
         _model([exc]).complete("SYS", [{"role": "user", "content": "q"}])
 
@@ -402,3 +402,32 @@ def test_run_sums_usage_and_text():
     res = m.run("SYS", [{"role": "user", "content": "q"}], TOOLS, lambda n, i: TOOL_OUT)
     assert res.text and res.usage.output > 0
     assert m.can_force_tool is True
+
+
+def test_raised_user_error_carries_no_key_chain(caplog):
+    # h11's "Illegal header value b'Bearer <key>'" rides the SDK's exception chain; a masked
+    # key rides a 401's message. Neither may reach a traceback or the log.
+    key = "sk-proj-SECRETKEYBODY0123456789"
+    inner = ValueError(f"Illegal header value b'Bearer {key}'")
+    conn = openai.APIConnectionError(request=_REQ)
+    conn.__cause__ = inner
+    masked = _status_error(401, "invalid_api_key")
+    masked.message = "Incorrect API key provided: sk-proj-****abcd"
+    for exc in (conn, masked):
+        with caplog.at_level("DEBUG"), pytest.raises(CoachUserError) as ei:
+            _run(_model([exc]))
+        assert ei.value.__cause__ is None and ei.value.__context__ is None
+        assert key not in str(ei.value)
+    logged = "\n".join(r.getMessage() for r in caplog.records)
+    assert key not in logged and "sk-proj-****abcd" not in logged
+    assert "status=401" in logged
+
+
+def test_deeply_nested_tool_arguments_become_tool_output():
+    turn = copy.deepcopy(_tool_turn())
+    turn[-1]["response"]["output"][0]["arguments"] = "[" * 100000
+    seen = []
+    m = _model([turn, _text_turn()])
+    _run(m, dispatch=lambda n, i: seen.append(i) or "")
+    assert seen == []
+    assert m.client.calls[1]["input"][-1]["output"].startswith("error: ")

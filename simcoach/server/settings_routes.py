@@ -116,6 +116,8 @@ def register(app, deps) -> None:
         # No precedent for enum validation in the whitelist: reject, leave config as is.
         if "provider" in body and body["provider"] not in _PROVIDERS:
             raise HTTPException(400, f"provider must be one of {list(_PROVIDERS)}")
+        if "model" in body and not isinstance(body["model"], str):
+            raise HTTPException(400, "model must be a string")
         whitelisted = _whitelist_settings(body)
         config.save_config(whitelisted)
         if "log_level" in whitelisted:
@@ -124,9 +126,13 @@ def register(app, deps) -> None:
 
     @app.post("/settings/api-key")
     def set_api_key(body: dict = Body(...)):
-        key = (body.get("key") or "").strip()
+        key = body.get("key") or ""
+        if isinstance(key, str):
+            key = key.strip()
         if not key:
             raise HTTPException(400, "key is required")
+        if not secrets.valid_key(key):
+            raise HTTPException(400, "That doesn't look like an API key")
         provider = body.get("provider") or config.load_config().get("provider")
         if provider not in _PROVIDERS:
             raise HTTPException(400, f"provider must be one of {list(_PROVIDERS)}")

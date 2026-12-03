@@ -25,8 +25,8 @@ from .store import _session_base
 
 # A key-shaped string, scrubbed from anything textual that goes in (log lines, chat).
 # Anthropic (sk-ant-) and OpenAI (sk-, sk-proj-, ...) keys, incl. OpenAI's masked echo
-# ("sk-proj-****abcd"). \b + a 20-char body keeps prose like "risk-free" intact.
-_KEY = re.compile(r"\bsk-(?:ant-|proj-|svcacct-|admin-)?(?:[A-Za-z0-9_\-]{20,}|[A-Za-z0-9_\-]*\*+[A-Za-z0-9_\-]*)|sk-ant-[A-Za-z0-9_\-]{8,}")
+# ("sk-proj-****abcd"). (?<![A-Za-z0-9]) + a 20-char body keeps prose like "risk-free" intact.
+_KEY = re.compile(r"(?<![A-Za-z0-9])sk-(?:ant-|proj-|svcacct-|admin-)?(?:[A-Za-z0-9_\-]{20,}|[A-Za-z0-9_\-]*\*+[A-Za-z0-9_\-]*)|sk-ant-[A-Za-z0-9_\-]{8,}")
 # Config keys whose values are never bundled, whatever they hold.
 _SECRET_KEY = re.compile(r"key|token|secret|password", re.IGNORECASE)
 # Config entries that identify the driver or their machine (review: a bundle is

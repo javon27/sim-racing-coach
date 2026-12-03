@@ -111,8 +111,14 @@ class OpenAIModel:
             msg = _api_error_message(e)
             if msg is None:
                 raise
-            raise CoachUserError(msg) from e
-        return resp.output_text
+            # Raised AFTER the except block (no __cause__/__context__): the SDK chain can
+            # carry request headers (a key) into server.log.
+            _log.warning("API error: %s status=%s code=%s", type(e).__name__,
+                         getattr(e, "status_code", None), getattr(e, "code", None))
+            err = CoachUserError(msg)
+        else:
+            return resp.output_text
+        raise err
 
     def classify(self, prompt: str, schema: dict, *,
                  timeout: float) -> tuple[dict | None, TokenUsage]:
@@ -192,7 +198,14 @@ class OpenAIModel:
             msg = _api_error_message(e)
             if msg is None:
                 raise
-            raise CoachUserError(msg) from e
+            # Raised AFTER the except block (no __cause__/__context__): the SDK chain can
+            # carry request headers (a key) into server.log.
+            _log.warning("API error: %s status=%s code=%s", type(e).__name__,
+                         getattr(e, "status_code", None), getattr(e, "code", None))
+            err = CoachUserError(msg)
+        else:
+            return
+        raise err
 
     def _run_stream(self, system, messages, tools, dispatch, force_tool, thinking):
         items = _input(messages)
@@ -215,7 +228,7 @@ class OpenAIModel:
             for c in calls:
                 try:
                     args = json.loads(c.arguments or "{}")
-                except ValueError:
+                except (ValueError, RecursionError):
                     args = None
                 yield {"type": "tool", "name": c.name, "input": args or {}}
                 try:

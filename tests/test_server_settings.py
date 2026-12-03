@@ -189,8 +189,8 @@ def test_set_openai_key_by_provider(tmp_path, monkeypatch, mem_keyring):
     assert secrets.get_api_key("openai") == "sk-openai"
     assert secrets.has_api_key("anthropic") is False
     # no provider -> the configured one (anthropic)
-    c.post("/settings/api-key", json={"key": "sk-ant"})
-    assert secrets.get_api_key("anthropic") == "sk-ant"
+    c.post("/settings/api-key", json={"key": "sk-ant-key1"})
+    assert secrets.get_api_key("anthropic") == "sk-ant-key1"
     for bad in ("fake", "bogus"):
         assert c.post("/settings/api-key", json={"key": "k", "provider": bad}).status_code == 400
 
@@ -237,3 +237,18 @@ def test_test_key_body_provider_beats_config(tmp_path, monkeypatch, mem_keyring)
     assert seen["provider"] == "openai"
     c.post("/settings/test-key", json={"provider": "bogus"})
     assert seen["provider"] == "anthropic"
+
+
+def test_post_api_key_rejects_malformed_without_echo(tmp_path, monkeypatch, mem_keyring, caplog):
+    c, _ = _client(tmp_path, monkeypatch, mem_keyring)
+    for bad in ("sk-abcdefgh\nsk-ijklmnop", "short", "x" * 513, 5, ["sk-abcdefgh"]):
+        r = c.post("/settings/api-key", json={"key": bad})
+        assert r.status_code == 400 and "sk-abcdefgh" not in r.text
+    assert c.get("/settings").json()["api_key_set"] is False
+
+
+def test_put_settings_rejects_non_string_model_and_provider(tmp_path, monkeypatch, mem_keyring):
+    c, _ = _client(tmp_path, monkeypatch, mem_keyring)
+    for body in ({"model": ["x"]}, {"model": {}}, {"model": 5}, {"provider": ["openai"]},
+                 {"provider": {}}):
+        assert c.put("/settings", json=body).status_code == 400, body
