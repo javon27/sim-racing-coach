@@ -21,8 +21,11 @@ CONFIRMED FACTS (recorded 2026-12-02, openai SDK 3.62.2, model gpt-6-luna)
   (attempt 1 gave only [function_call]): turn1 output = [reasoning, function_call]. Turn 2
   replayed the stripped items + function_call_output and completed without a 400. So forced
   tool_choice appeared to suppress it (small sample); auto may or may not emit it per call.
-- status "completed" seen on every call; incomplete_details was never non-None (its reason
-  field is unconfirmed): treat it defensively.
+- status "completed" on normal calls. CAPPED call (stream_incomplete.json, gpt-6.1-terra,
+  effort none, max_output_tokens=16): terminal stream event is "response.incomplete" (no
+  response.completed), status "incomplete", incomplete_details == {"reason":
+  "max_output_tokens"}; usage is still present (output_tokens 16). SDK responses.stream()
+  raises RuntimeError on it, so the capped mode uses raw create(stream=True).
 - cache routing: prompt_cache_key="fixture-probe" accepted by Responses.create (SDK also has
   prompt_cache_options and prompt_cache_retention).
 - stream_tool_call turn1 ran warm (cached 4537, write 0): cache_probe.first is the only
@@ -106,8 +109,25 @@ def record_reasoning(client):
     print("no reasoning item appeared in 3 attempts")
 
 
+def record_incomplete(client):
+    """One real capped call: max_output_tokens=16 on gpt-6.1-terra, effort none."""
+    # responses.stream() raises without a response.completed, so use raw create(stream=True)
+    # (what the adapter does) and take the final response from the terminal event.
+    kw = {"model": "gpt-6.1-terra", "store": False, "reasoning": {"effort": "none"},
+          "max_output_tokens": 16, "instructions": "You are a racing coach.",
+          "input": "Explain trail braking in detail, in at least 300 words."}
+    with client.responses.create(stream=True, **kw) as s:
+        events = [e.model_dump(mode="json") for e in s]
+    f = events[-1]["response"]
+    print(events[-1]["type"], f["status"], f["incomplete_details"])
+    t = {"request": kw, "events": events, "final": f}
+    dump("stream_incomplete.json", t)
+
+
 def main():
     client = openai.OpenAI(api_key=get_api_key("openai"))
+    if sys.argv[1:] == ["incomplete"]:
+        return record_incomplete(client)
     if sys.argv[1:] == ["reasoning"]:  # only the reasoning fixture (saves API spend)
         return record_reasoning(client)
     dump("stream_text.json", stream(

@@ -240,8 +240,9 @@ def test_no_tools_sends_no_tool_choice():
 
 
 def _incomplete(reason):
-    """SYNTHETIC (never observed live): stream_text's events with the terminal
-    event swapped for a `response.incomplete` carrying `reason`."""
+    """SYNTHETIC (only for reasons never recorded live, e.g. content_filter):
+    stream_text's events with the terminal event swapped for a `response.incomplete`
+    carrying `reason`. max_output_tokens is pinned by stream_incomplete.json."""
     evs = copy.deepcopy(_text_turn())
     resp = evs[-1]["response"]
     resp.update(status="incomplete", incomplete_details={"reason": reason})
@@ -251,7 +252,9 @@ def _incomplete(reason):
 
 
 def test_max_output_tokens_yields_stop():
-    evs = _run(_model([_incomplete("max_output_tokens")]))
+    rec = _load("stream_incomplete.json")     # REAL capped call (max_output_tokens=16)
+    assert rec["final"]["incomplete_details"] == {"reason": "max_output_tokens"}
+    evs = _run(_model([rec["events"]]))
     assert evs[-1] == {"type": "stop", "reason": "max_tokens"}
     assert sum(e["type"] == "usage" for e in evs) == 1
     evs = _run(_model([_incomplete("content_filter")]))
