@@ -34,11 +34,32 @@ def test_tools_convert_non_strict():
 
 
 def test_effort_tiers():
-    assert _effort("quick")["reasoning"] == {"effort": "none"}
-    assert _effort("standard")["reasoning"] == {"effort": "medium"}
-    assert _effort("standard")["max_output_tokens"] >= 16000
-    assert _effort("deep")["reasoning"] == {"effort": "xhigh"}
-    assert _effort("deep")["max_output_tokens"] >= 32000
+    assert _effort("quick", "gpt-6-luna")["reasoning"] == {"effort": "none"}
+    assert _effort("standard", "gpt-6-luna")["reasoning"] == {"effort": "medium"}
+    assert _effort("standard", "gpt-6-luna")["max_output_tokens"] >= 16000
+    assert _effort("deep", "gpt-6-luna")["reasoning"] == {"effort": "xhigh"}
+    assert _effort("deep", "gpt-6-luna")["max_output_tokens"] >= 32000
+
+
+# Pinned from the live 400 (2026-12-02): gpt-6.2-astra / gpt-6.2-sol reject effort
+# "none" (and "minimal") with unsupported_value; "low" is accepted by every reasoning
+# model. Only the ids confirmed to take "none" get it; unknown/custom ids get "low".
+@pytest.mark.parametrize("model, lowest", [
+    ("gpt-6.2-sol", "low"), ("gpt-6.2-astra", "low"),
+    ("gpt-6.1-terra", "none"), ("gpt-6-luna", "none"), ("my-custom-model", "low"),
+])
+def test_lowest_effort_is_model_aware(model, lowest):
+    assert _effort("quick", model)["reasoning"] == {"effort": lowest}
+    assert _effort("standard", model)["reasoning"] == {"effort": "medium"}
+    assert _effort("deep", model)["reasoning"] == {"effort": "xhigh"}
+    final = _load("classify.json")["final"]
+    m = OpenAIModel(model=model, api_key="k")
+    m.client = _Fake([final])
+    m.complete("SYS", [{"role": "user", "content": "q"}])
+    m.classify("q", {}, timeout=1.0)
+    m.client.turns = [_text_turn()]
+    _run(m, thinking="quick")
+    assert [c["reasoning"] for c in m.client.calls] == [{"effort": lowest}] * 3
 
 
 def test_usage_from_recorded_fixture():
@@ -291,7 +312,7 @@ def test_classify_returns_object_and_usage():
     assert usage.output == d["final"]["usage"]["output_tokens"]
     assert m.client.options == {"timeout": 1.5, "max_retries": 0}
     kw = m.client.calls[0]
-    assert kw["reasoning"] == {"effort": "none"} and kw["max_output_tokens"] == 256
+    assert kw["reasoning"] == {"effort": "low"} and kw["max_output_tokens"] == 256
     assert "json" in kw["instructions"].lower() and "text" not in kw
 
 
@@ -303,7 +324,7 @@ def test_classify_never_raises():
 def test_complete_returns_text():
     m = _model([_load("classify.json")["final"]])
     assert m.complete("SYS", [{"role": "user", "content": "q"}]) == '{"kind":"driving"}'
-    assert m.client.calls[0]["reasoning"] == {"effort": "none"}
+    assert m.client.calls[0]["reasoning"] == {"effort": "low"}     # gpt-x: unknown id
 
 
 _REQ = httpx.Request("POST", "https://api.openai.com/v1/responses")

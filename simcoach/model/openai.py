@@ -19,12 +19,22 @@ def _tools(tools: list[dict]) -> list[dict]:
              "parameters": t["input_schema"], "strict": False} for t in tools]
 
 
-def _effort(tier: str) -> dict:
+# Models confirmed live to accept reasoning effort "none". gpt-6.2-astra/-sol 400 on
+# "none" and "minimal" (unsupported_value, 2026-12-02); "low" is what every reasoning
+# model accepts, so any other id (unknown/custom included) gets "low".
+_TAKES_NONE = frozenset({"gpt-6.1-terra", "gpt-6-luna"})
+
+
+def _lowest(model: str) -> str:
+    return "none" if model in _TAKES_NONE else "low"
+
+
+def _effort(tier: str, model: str) -> dict:
     """#175 thinking tier -> reasoning effort + output headroom. Reasoning tokens
     share max_output_tokens with the answer, so thinking tiers get real room
     (mirrors ClaudeModel._tier_kw: 16k standard, 32k deep)."""
     if tier == "quick":
-        return {"reasoning": {"effort": "none"}}
+        return {"reasoning": {"effort": _lowest(model)}}
     if tier == "deep":
         return {"reasoning": {"effort": "xhigh"}, "max_output_tokens": 32000}
     return {"reasoning": {"effort": "medium"}, "max_output_tokens": 16000}
@@ -87,13 +97,13 @@ class OpenAIModel:
         comes back so it can be replayed next turn."""
         kw = {"model": self.model, "instructions": system, "input": items,
               "store": False, "include": ["reasoning.encrypted_content"],
-              "max_output_tokens": self.max_tokens, **_effort(tier)}
+              "max_output_tokens": self.max_tokens, **_effort(tier, self.model)}
         if tools:
             kw["tools"] = _tools(tools)
         return kw
 
     def complete(self, system: str, messages: list[dict]) -> str:
-        """One plain, non-streamed answer at the quick tier (no reasoning)."""
+        """One plain, non-streamed answer at the quick tier (lowest effort)."""
         try:
             resp = self.client.responses.create(
                 **self._request(system, _input(messages), [], "quick"))
@@ -107,11 +117,11 @@ class OpenAIModel:
     def classify(self, prompt: str, schema: dict, *,
                  timeout: float) -> tuple[dict | None, TokenUsage]:
         """#175 router call, as ClaudeModel.classify: JSON asked for in words, SDK
-        timeout `timeout` s, no retries, no reasoning. Never raises."""
+        timeout `timeout` s, no retries, lowest reasoning effort. Never raises."""
         try:
             resp = self.client.with_options(timeout=timeout, max_retries=0).responses.create(
                 model=self.model, store=False, max_output_tokens=256,
-                reasoning={"effort": "none"},
+                reasoning={"effort": _lowest(self.model)},
                 instructions=("Reply with ONLY one JSON object matching this JSON schema, "
                               "no prose: " + json.dumps(schema)),
                 input=prompt)

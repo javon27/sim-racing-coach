@@ -32,6 +32,11 @@ CONFIRMED FACTS (recorded 2026-12-02, openai SDK 3.62.2, model gpt-6-luna)
   so strip None values and parsed_arguments (replay_items) before ANY replay.
 - Gotcha: text.format json_object requires the word "json" in the input messages.
 - stream_tool_call.json is {"turn1": <streamed call>, "turn2": <streamed call>}.
+- reasoning effort "none" is MODEL-DEPENDENT (live smoke 2026-12-02): gpt-6.2-astra and
+  gpt-6.2-sol 400 with unsupported_value on reasoning.effort ("Supported values are: 'low',
+  'medium', 'high', 'xhigh', and 'max'"), and reject "minimal" too; gpt-6.1-terra and
+  gpt-6-luna accept "none". "low" works on all four, as do "xhigh" and assistant-role
+  string input items. Hence openai._lowest: "none" only for the known ids, else "low".
 """
 import json
 import pathlib
