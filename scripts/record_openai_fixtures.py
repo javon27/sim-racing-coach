@@ -40,6 +40,15 @@ CONFIRMED FACTS (recorded 2026-12-02, openai SDK 3.62.2, model gpt-6-luna)
   'medium', 'high', 'xhigh', and 'max'"), and reject "minimal" too; gpt-6.1-terra and
   gpt-6-luna accept "none". "low" works on all four, as do "xhigh" and assistant-role
   string input items. Hence openai._lowest: "none" only for the known ids, else "low".
+- caching on gpt-6.2-sol/-astra (live 2026-12-02, ~5.6k-token system prompt, identical
+  request twice, prompt_cache_key set): a system prompt in `instructions` is NEVER cached
+  there (write 0 / read 0, also with prompt_cache_options ttl 30m, also with a breakpoint on
+  the user message); luna/terra did cache it. Sent instead as the FIRST input item
+  {"role":"developer","content":[{"type":"input_text","text":...,
+  "prompt_cache_breakpoint":{"mode":"explicit"}}]} with no `instructions`, all four models
+  write on call 1 and read on call 2 (OpenAIModel.run_stream: write 6991 then read 6991/7028).
+  The adapter sends it that way for every model. NOTE: the fixtures above were recorded
+  with `instructions`; their request shapes predate this.
 """
 import json
 import pathlib

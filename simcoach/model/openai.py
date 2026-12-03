@@ -94,8 +94,16 @@ class OpenAIModel:
 
     def _request(self, system: str, items: list, tools: list[dict], tier: str) -> dict:
         """Stateless Responses kwargs: nothing stored server-side; encrypted reasoning
-        comes back so it can be replayed next turn."""
-        kw = {"model": self.model, "instructions": system, "input": items,
+        comes back so it can be replayed next turn. The system prompt rides as the
+        FIRST input item -- a developer message with an explicit cache breakpoint --
+        not in `instructions`: gpt-6.2-sol/-astra never cache an `instructions`
+        prompt (live 2026-12-02: write 0 / read 0 on identical calls, with or without
+        prompt_cache_options); as a breakpointed developer item every catalog model
+        writes then reads it."""
+        head = [{"role": "developer", "content": [
+            {"type": "input_text", "text": system,
+             "prompt_cache_breakpoint": {"mode": "explicit"}}]}] if system else []
+        kw = {"model": self.model, "input": head + items,
               "store": False, "include": ["reasoning.encrypted_content"],
               "max_output_tokens": self.max_tokens, **_effort(tier, self.model, self.max_tokens)}
         if tools:
@@ -208,10 +216,10 @@ class OpenAIModel:
         raise err
 
     def _run_stream(self, system, messages, tools, dispatch, force_tool, thinking):
-        items = _input(messages)
-        # Built ONCE: instructions + tools (+ cache key) are the cached prefix and must
-        # stay byte-identical on every turn, the tool-free cap call included.
-        base = self._request(system, items, tools, thinking)
+        # Built ONCE: the system developer item + tools (+ cache key) are the cached
+        # prefix and must stay byte-identical on every turn, the cap call included.
+        base = self._request(system, _input(messages), tools, thinking)
+        items = base["input"]          # system item, history; grows turn by turn
         if CHAT_ID.get():
             base["prompt_cache_key"] = CHAT_ID.get()
         for i in range(MAX_TOOL_ITERATIONS):

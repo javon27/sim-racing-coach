@@ -91,9 +91,25 @@ def test_request_is_stateless():
     kw = m._request("SYS", [{"role": "user", "content": "hi"}], [], "standard")
     assert kw["store"] is False
     assert kw["include"] == ["reasoning.encrypted_content"]
-    assert kw["instructions"] == "SYS"
+    assert "instructions" not in kw
     assert kw["model"] == "gpt-x"
-    assert kw["input"] == [{"role": "user", "content": "hi"}]
+    assert kw["input"] == [_SYS_ITEM, {"role": "user", "content": "hi"}]
+
+
+# Pinned live 2026-12-02: gpt-6.2-sol/-astra never cache a system prompt sent as
+# `instructions` (write 0 / read 0 on identical calls); sent as the first input item
+# -- a developer message with an explicit breakpoint -- all four catalog models write
+# it on call 1 and read it on call 2.
+_SYS_ITEM = {"role": "developer", "content": [
+    {"type": "input_text", "text": "SYS", "prompt_cache_breakpoint": {"mode": "explicit"}}]}
+
+
+def test_system_prompt_is_first_input_item_with_breakpoint():
+    m = OpenAIModel(model="gpt-6.2-sol", api_key="k")
+    kw = m._request("SYS", [{"role": "user", "content": "hi"}], [], "quick")
+    assert kw["input"][0] == _SYS_ITEM
+    assert "instructions" not in kw
+    assert m._request("", [], [], "quick")["input"] == []     # no empty text block
 
 
 # ---- Task 3: streaming tool loop, complete, classify, errors --------------------
@@ -186,7 +202,8 @@ def test_tool_turn_replays_reasoning_and_call():
     assert [e["type"] for e in evs][:3] == ["thinking", "usage", "tool"]
     second = m.client.calls[1]["input"]
     # exactly what the live API accepted on turn 2 (stripped items, original order)
-    assert second[1:] == d["turn2"]["request"]["input"][1:]
+    assert second[0] == _SYS_ITEM and second[1] == {"role": "user", "content": "q"}
+    assert second[2:] == d["turn2"]["request"]["input"][1:]
     assert [i["type"] for i in second[-3:]] == ["reasoning", "function_call",
                                                "function_call_output"]
     assert second[-3]["encrypted_content"]
@@ -266,9 +283,10 @@ def test_prefix_is_byte_stable_across_turns():
     _run(m)
     calls = m.client.calls
     assert len(calls) == MAX_TOOL_ITERATIONS + 1     # 8 tool turns + the cap call
-    instr = {json.dumps(c["instructions"]) for c in calls}
+    assert all("instructions" not in c for c in calls)
+    head = {json.dumps(c["input"][0]) for c in calls}
     tools = {json.dumps(c["tools"], sort_keys=False) for c in calls}
-    assert len(instr) == 1 and len(tools) == 1
+    assert head == {json.dumps(_SYS_ITEM)} and len(tools) == 1
 
 
 def test_cache_key_is_chat_id():
@@ -302,7 +320,7 @@ def test_history_from_a_claude_chat_does_not_crash():
                                           "content": "r"}]},
             {"role": "user", "content": "q2"}]
     list(m.run_stream("SYS", msgs, TOOLS, lambda n, i: ""))
-    assert m.client.calls[0]["input"] == [
+    assert m.client.calls[0]["input"] == [_SYS_ITEM,
         {"role": "user", "content": "q1"}, {"role": "assistant", "content": "a1"},
         {"role": "user", "content": "q2"}]
 
