@@ -29,15 +29,15 @@ def _lowest(model: str) -> str:
     return "none" if model in _TAKES_NONE else "low"
 
 
-def _effort(tier: str, model: str) -> dict:
+def _effort(tier: str, model: str, max_tokens: int = 0) -> dict:
     """#175 thinking tier -> reasoning effort + output headroom. Reasoning tokens
     share max_output_tokens with the answer, so thinking tiers get real room
     (mirrors ClaudeModel._tier_kw: 16k standard, 32k deep)."""
     if tier == "quick":
         return {"reasoning": {"effort": _lowest(model)}}
     if tier == "deep":
-        return {"reasoning": {"effort": "xhigh"}, "max_output_tokens": 32000}
-    return {"reasoning": {"effort": "medium"}, "max_output_tokens": 16000}
+        return {"reasoning": {"effort": "xhigh"}, "max_output_tokens": max(max_tokens, 32000)}
+    return {"reasoning": {"effort": "medium"}, "max_output_tokens": max(max_tokens, 16000)}
 
 
 def _get(o, name):
@@ -97,7 +97,7 @@ class OpenAIModel:
         comes back so it can be replayed next turn."""
         kw = {"model": self.model, "instructions": system, "input": items,
               "store": False, "include": ["reasoning.encrypted_content"],
-              "max_output_tokens": self.max_tokens, **_effort(tier, self.model)}
+              "max_output_tokens": self.max_tokens, **_effort(tier, self.model, self.max_tokens)}
         if tools:
             kw["tools"] = _tools(tools)
         return kw
@@ -126,7 +126,9 @@ class OpenAIModel:
                               "no prose: " + json.dumps(schema)),
                 input=prompt)
         except Exception as e:
-            _log.info("classifier call failed: %s: %s", type(e).__name__, e)
+            # never the message: an OpenAI 401 body echoes a (masked) key
+            _log.info("classifier call failed: %s status=%s code=%s", type(e).__name__,
+                      getattr(e, "status_code", None), getattr(e, "code", None))
             return None, TokenUsage()
         return _json_object(resp.output_text or ""), _usage_of(resp)
 
@@ -287,6 +289,6 @@ def _api_error_message(e: openai.APIError) -> str | None:
 
 def _stream_error(code, message) -> CoachUserError:
     """An `error` / `response.failed` event mid-stream. The detail is logged, never
-    shown; an unmapped code reads as OpenAI having trouble."""
-    _log.warning("OpenAI stream failed %s: code=%s %s", TURN_TAG.get(), code, message)
+    shown (nor logged: it can echo a key); an unmapped code reads as OpenAI having trouble."""
+    _log.warning("OpenAI stream failed %s: code=%s", TURN_TAG.get(), code)
     return CoachUserError(_message(None, code) or _TROUBLE)
