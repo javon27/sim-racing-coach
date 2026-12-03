@@ -120,3 +120,23 @@ def test_unknown_provider_in_config_falls_back_to_anthropic(monkeypatch):
     monkeypatch.setattr(factory, "get_api_key", lambda provider="anthropic": None)
     with pytest.raises(factory.CoachUserError, match="Anthropic"):
         factory.make_model()
+
+
+def test_lazy_model_rebuilds_on_key_and_model_change(monkeypatch):
+    built = []
+    key = {"v": "k1"}
+    monkeypatch.setattr(factory, "get_api_key", lambda provider="anthropic": key["v"])
+    monkeypatch.setattr(factory, "make_model",
+                        lambda provider=None, model=None, api_key=None:
+                        built.append((model, factory.get_api_key())) or object())
+    cfg = _cfg(monkeypatch, provider="openai", model="balanced")
+    lm = factory.LazyModel()
+    first = lm._get()
+    assert lm._get() is first
+    key["v"] = "k2"                      # Save key -> next question uses it
+    second = lm._get()
+    assert second is not first and lm._get() is second
+    cfg["model"] = "deep"
+    third = lm._get()
+    assert third is not second and len(built) == 3
+    assert built[1][1] == "k2" and built[0][1] == "k1" and built[2][0] != built[1][0]

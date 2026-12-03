@@ -1296,3 +1296,30 @@ def test_ws_get_battle_is_gated_to_the_live_race_like_the_other_race_tools(tmp_p
     assert ask("a", ("Monza", "test_car"), "practice", 1).startswith("No live race")
     assert ask("b", ("Monza", "test_car"), "race", 13).startswith("Not enough laps yet")
     assert ask("c", ("test_track", "test_car"), "race", 15).startswith("Not enough laps yet")
+
+
+def test_ws_coach_sets_chat_id_for_the_model(tmp_path):
+    """#302: the adapter's prompt-cache routing reads CHAT_ID in the worker thread."""
+    from simcoach.model.base import CHAT_ID
+    seen = []
+
+    class Spy(FakeModel):
+        def run_stream(self, *a, **k):
+            seen.append(CHAT_ID.get())
+            yield from super().run_stream(*a, **k)
+
+    store = LapStore(str(tmp_path / "c.sqlite"), str(tmp_path / "data"))
+    app = create_app(store, Coach(Spy(reply="ok")))
+    client = TestClient(app, base_url="http://127.0.0.1")
+
+    def ask(**extra):
+        with client.websocket_connect("/coach", headers={"host": "127.0.0.1"}) as ws:
+            ws.send_json({"question": "hi", "session_id": "s1", **extra})
+            while True:
+                ev = ws.receive_json()
+                if ev["type"] in ("done", "error"):
+                    return ev
+
+    cid = ask()["chat_id"]
+    ask(chat_id=cid)
+    assert seen == ["", cid]
