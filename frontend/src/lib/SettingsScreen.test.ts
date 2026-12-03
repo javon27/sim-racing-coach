@@ -245,6 +245,30 @@ describe("SettingsScreen", () => {
     expect(setApiKey).toHaveBeenCalledWith("sk-openai-secret", "openai");
   });
 
+  it("switching provider clears the typed key and old statuses", async () => {
+    vi.mocked(getSettings).mockResolvedValue(
+      baseSettings({ provider: "anthropic", api_keys_set: { anthropic: true, openai: false } }),
+    );
+    vi.mocked(putSettings).mockImplementation(async (cfg) =>
+      baseSettings({ ...(cfg as Partial<SettingsResponse>), api_keys_set: { anthropic: true, openai: false } }),
+    );
+    vi.mocked(testApiKey).mockResolvedValue({ ok: true, error: null });
+
+    render(SettingsScreen);
+
+    const input = (await screen.findByLabelText("API key")) as HTMLInputElement;
+    await fireEvent.input(input, { target: { value: "sk-ant-typed" } });
+    await fireEvent.click(screen.getByRole("button", { name: /test key/i }));
+    expect(await screen.findByText(/✓ valid/)).toBeTruthy();
+    expect(testApiKey).toHaveBeenCalledWith("anthropic");
+
+    await fireEvent.change(screen.getByLabelText("Provider"), { target: { value: "openai" } });
+
+    expect(((await screen.findByLabelText("API key")) as HTMLInputElement).value).toBe("");
+    expect(screen.queryByText(/✓ valid/)).toBeNull();
+    expect(setApiKey).not.toHaveBeenCalled();
+  });
+
   it("legacy sonnet shows as Balanced", async () => {
     vi.mocked(getSettings).mockResolvedValue(baseSettings({ model: "sonnet" }));
 

@@ -225,3 +225,15 @@ def test_test_key_uses_selected_provider(tmp_path, monkeypatch, mem_keyring):
     c.put("/settings", json={"provider": "openai"})
     assert c.post("/settings/test-key", json={}).json()["ok"] is True
     assert seen["provider"] == "openai"
+
+
+def test_test_key_body_provider_beats_config(tmp_path, monkeypatch, mem_keyring):
+    import simcoach.server.settings_routes as sr
+    seen = {}
+    monkeypatch.setattr(sr, "make_model", lambda **kw: seen.update(kw) or FakeModel())
+    c, _ = _client(tmp_path, monkeypatch, mem_keyring)
+    c.put("/settings", json={"provider": "anthropic"})
+    c.post("/settings/test-key", json={"provider": "openai"})
+    assert seen["provider"] == "openai"
+    c.post("/settings/test-key", json={"provider": "bogus"})
+    assert seen["provider"] == "anthropic"

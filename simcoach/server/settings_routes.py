@@ -137,12 +137,16 @@ def register(app, deps) -> None:
     def test_key(body: dict = Body(...)):
         # Body(...) required as a CSRF guard (same mechanism as /mapcapture/*,
         # see comment above them). Sharper here than elsewhere: this handler
-        # makes a real, BILLED Anthropic call, so a cross-origin page could loop
+        # makes a real, BILLED provider call, so a cross-origin page could loop
         # it with mode:"no-cors" and burn the user's API credit without ever
         # needing to read a response.
         try:
             cfg = config.load_config()
-            model = make_model(provider=cfg.get("provider"), model=cfg.get("model"))
+            # The UI sends its selected provider: the settings PUT may not have landed.
+            provider = body.get("provider")
+            if provider not in _PROVIDERS:
+                provider = cfg.get("provider")
+            model = make_model(provider=provider, model=cfg.get("model"))
             model.complete("ping", [{"role": "user", "content": "ping"}])
             return {"ok": True, "error": None}
         except CoachUserError as e:      # #259: the plain message, not raw SDK text

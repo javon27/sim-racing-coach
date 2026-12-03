@@ -1,6 +1,6 @@
 """Sidecar entry point (Tauri spawns this): build the FastAPI app against the
 real app-data paths and serve it on localhost. Uses LazyModel (not make_model)
-so a fresh install with no Anthropic key still boots and can reach /settings
+so a fresh install with no API key still boots and can reach /settings
 to enter one."""
 from __future__ import annotations
 

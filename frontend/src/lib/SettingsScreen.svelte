@@ -448,7 +448,7 @@
 
   async function runTestKey() {
     testStatus = null;
-    const res = await testApiKey();
+    const res = await testApiKey(provider);
     testStatus = res.ok ? "✓ valid" : res.error ?? "Key test failed.";
   }
 
@@ -680,7 +680,7 @@
       <div class="field">
         <span class="lbl">Provider<InfoTip text="Which company's models answer. Each provider needs its own API key." /></span>
         <div class="control">
-          <select aria-label="Provider" value={provider} onchange={(e) => { settings = { ...settings!, provider: e.currentTarget.value as "anthropic" | "openai" }; saveConfig(); }}>
+          <select aria-label="Provider" value={provider} onchange={(e) => { settings = { ...settings!, provider: e.currentTarget.value as "anthropic" | "openai" }; apiKeyInput = ""; keyStatus = null; testStatus = null; saveConfig(); }}>
             <option value="anthropic">Anthropic</option>
             <option value="openai">OpenAI (beta)</option>
           </select>

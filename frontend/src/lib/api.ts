@@ -659,13 +659,13 @@ export function setApiKey(key: string, provider?: "anthropic" | "openai"): Promi
   });
 }
 
-export function testApiKey(): Promise<{ ok: boolean; error: string | null }> {
+export function testApiKey(provider?: "anthropic" | "openai"): Promise<{ ok: boolean; error: string | null }> {
   // Body required so the browser preflights (CSRF guard on a route that makes a
   // real, billed API call).
   return request<{ ok: boolean; error: string | null }>("/settings/test-key", {
     method: "POST",
     headers: JSON_HEADERS,
-    body: JSON.stringify({}),
+    body: JSON.stringify(provider ? { provider } : {}),
   });
 }
 
