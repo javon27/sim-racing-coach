@@ -84,8 +84,8 @@ def test_estimate_chat_cost_legacy_null_model_rows_are_incomplete_only_if_billed
 
 def test_every_factory_alias_target_is_priced():
     """Guard against a Settings model the meter can't price."""
-    from simcoach.model.factory import MODEL_ALIASES
-    for mid in MODEL_ALIASES.values():
+    from simcoach.model.factory import TIERS
+    for mid in TIERS["anthropic"].values():
         assert estimate_cost({"input": 1}, mid) is not None, mid
 
 

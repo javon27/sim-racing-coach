@@ -14,7 +14,8 @@ from . import paths
 DEFAULTS = {
     "units": "metric",            # "metric" (km/h, °C) or "imperial" (mph, °F)
     "input_device": "wheel",      # "wheel" or "controller"
-    "model": "sonnet",            # "opus" | "sonnet" | "haiku" -> make_model
+    "provider": "anthropic",      # "anthropic" | "openai" -> make_model
+    "model": "balanced",          # tier: "deep" | "balanced" | "fast" (legacy opus/sonnet/haiku ok)
     "coach": {                    # #175: how hard the coach thinks before answering
         "thinking": "auto",       # "auto" (router) | "off" (always quick) | "always"
         "classifier_model": "cheapest",   # the router's model (alias/id) | "none"
@@ -60,6 +61,7 @@ ENV_OVERRIDES = {
     "input_device": "SIMCOACH_INPUT_DEVICE",
     "units": "SIMCOACH_UNITS",
     "model": "SIMCOACH_MODEL",
+    "provider": "SIMCOACH_MODEL_PROVIDER",
     "log_level": "SIMCOACH_LOG_LEVEL",
 }
 

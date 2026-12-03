@@ -34,7 +34,7 @@ def test_load_merges_file_over_defaults(tmp_path):
     p.write_text(json.dumps({"units": "imperial"}))
     cfg = config.load_config(str(p))
     assert cfg["units"] == "imperial"
-    assert cfg["model"] == "sonnet"  # default fills the rest
+    assert cfg["model"] == "balanced"  # default fills the rest
 
 
 @pytest.mark.parametrize("key,env", list(config.ENV_OVERRIDES.items()))

@@ -108,7 +108,7 @@ def test_ws_coach_through_lazymodel(tmp_path, monkeypatch):
     from simcoach.model.fake import FakeModel
     from simcoach.store import LapStore
     monkeypatch.setattr(factory, "make_model",
-                        lambda provider=None, model=None: FakeModel(reply="ok"))
+                        lambda provider=None, model=None, api_key=None: FakeModel(reply="ok"))
     store = LapStore(str(tmp_path / "c.sqlite"), str(tmp_path / "data"))
     app = create_app(store, Coach(factory.LazyModel()))
     c = TestClient(app, base_url="http://127.0.0.1")
@@ -127,7 +127,7 @@ def test_ws_coach_error_no_key_is_curated(tmp_path, monkeypatch):
 
     # No API key -> CoachUserError -> the friendly message reaches the client verbatim.
     monkeypatch.setattr(factory, "make_model",
-                        lambda provider=None, model=None: (_ for _ in ()).throw(
+                        lambda provider=None, model=None, api_key=None: (_ for _ in ()).throw(
                             CoachUserError("No Anthropic API key set — add one in Settings.")))
     store = LapStore(str(tmp_path / "c1.sqlite"), str(tmp_path / "data1"))
     app = create_app(store, Coach(factory.LazyModel()))

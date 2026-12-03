@@ -34,3 +34,17 @@ def test_no_backend_behaves_as_no_key(monkeypatch):
 def test_set_api_key_rejects_empty(mem_keyring, bad):
     with pytest.raises(ValueError):
         secrets.set_api_key(bad)
+
+
+def test_keys_are_per_provider(monkeypatch, mem_keyring):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    secrets.set_api_key("sk-ant")
+    secrets.set_api_key("sk-oai", "openai")
+    assert secrets.get_api_key() == "sk-ant"
+    assert secrets.get_api_key("openai") == "sk-oai"
+    secrets.clear_api_key("openai")
+    assert secrets.has_api_key("openai") is False
+    assert secrets.get_api_key() == "sk-ant"
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-env")
+    assert secrets.get_api_key("openai") == "sk-env"

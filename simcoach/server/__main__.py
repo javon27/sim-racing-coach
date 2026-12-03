@@ -11,7 +11,6 @@ from pathlib import Path
 
 from ..car_lookup import warm_entry_table_async
 from ..coach import Coach
-from ..config import load_config
 from ..corners import CornerMap
 from ..lmu.ingest import poll_results, scan_now
 from ..lmu.rest import LmuRest
@@ -26,9 +25,8 @@ from .app import SIDECAR_PORT, _capture_loop, create_app
 
 def build_app():
     configure_logging()
-    cfg = load_config()
     store = LapStore(str(db_path()), str(telemetry_dir()))
-    coach = Coach(LazyModel(model=cfg["model"]), classifier_for=make_classifier)
+    coach = Coach(LazyModel(), classifier_for=make_classifier)
 
     user_tracks_dir = str(Path(store.data_dir) / "tracks")
 
