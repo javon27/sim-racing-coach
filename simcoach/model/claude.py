@@ -4,7 +4,7 @@ from collections.abc import Callable, Iterator
 
 import anthropic
 
-from .base import TURN_TAG, CoachUserError, RunResult, TokenUsage
+from .base import TURN_TAG, CoachUserError, RunResult, TokenUsage, _json_object
 
 _log = logging.getLogger(__name__)
 
@@ -325,18 +325,6 @@ def _usage_of(resp) -> TokenUsage:
         cache_read=getattr(u, "cache_read_input_tokens", 0) or 0,
         cache_write=getattr(u, "cache_creation_input_tokens", 0) or 0,
     )
-
-
-def _json_object(text: str) -> dict | None:
-    """The one JSON object in `text` (a model may fence it), or None."""
-    start, end = text.find("{"), text.rfind("}")
-    if start < 0 or end < start:
-        return None
-    try:
-        obj = json.loads(text[start:end + 1])
-    except ValueError:
-        return None
-    return obj if isinstance(obj, dict) else None
 
 
 def _first_text(resp) -> str:

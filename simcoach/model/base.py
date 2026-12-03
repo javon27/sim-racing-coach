@@ -1,3 +1,4 @@
+import json
 from collections.abc import Callable, Iterator
 from contextvars import ContextVar
 from dataclasses import dataclass
@@ -143,3 +144,15 @@ class Model(Protocol):
         Returns (the object, or None on any failure -- bad JSON, an API error, a
         timeout; what the call billed). Never raises."""
         ...
+
+
+def _json_object(text: str) -> dict | None:
+    """The one JSON object in `text` (a model may fence it), or None."""
+    start, end = text.find("{"), text.rfind("}")
+    if start < 0 or end < start:
+        return None
+    try:
+        obj = json.loads(text[start:end + 1])
+    except ValueError:
+        return None
+    return obj if isinstance(obj, dict) else None
