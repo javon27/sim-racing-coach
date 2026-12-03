@@ -15,10 +15,12 @@ CONFIRMED FACTS (recorded 2026-12-02, openai SDK 3.62.2, model gpt-6-luna)
 - reasoning items DO occur: classify.json output[0] is type "reasoning" with non-empty
   encrypted_content, summary=[], status=None, reasoning_tokens=54. reasoning_tokens varies
   (0 on the forced-tool calls, 54 on classify): never assume 0.
-- NOT recorded: a reasoning item BEFORE a function_call. With tool_choice="required", 3
-  attempts (effort medium, high, high) all returned only [function_call], so
-  stream_tool_call_reasoning.json does not exist. Replay of reasoning + function_call_output
-  is therefore unverified against the live API (only function_call + output was verified).
+- reasoning BEFORE a function_call: stream_tool_call_reasoning.json. With
+  tool_choice="required" it never appeared (3 attempts, effort medium/high/high: only
+  [function_call]); with tool_choice="auto", effort "medium" it did on attempt 2 of 2
+  (attempt 1 gave only [function_call]): turn1 output = [reasoning, function_call]. Turn 2
+  replayed the stripped items + function_call_output and completed without a 400. So forced
+  tool_choice appeared to suppress it (small sample); auto may or may not emit it per call.
 - status "completed" seen on every call; incomplete_details was never non-None (its reason
   field is unconfirmed): treat it defensively.
 - cache routing: prompt_cache_key="fixture-probe" accepted by Responses.create (SDK also has
@@ -78,12 +80,13 @@ def replay_items(final):
 
 
 def record_reasoning(client):
-    """Reasoning item before a function_call, replayed on turn 2. Up to 3 attempts."""
-    q = "Which corner costs me most time? First check the session status with your tool."
-    for effort in ("medium", "high", "high"):
+    """Reasoning item before a function_call, replayed on turn 2. Auto tool_choice, 2 attempts (required was tried 3x first)."""
+    q = ("Compare my lap 5 with my lap 7: where did I lose the most time, and is it "
+         "worth checking the session status before answering?")
+    for effort in ("medium", "medium"):
         base = {**BASE, "reasoning": {"effort": effort}}
         t1 = stream(client, **base, instructions=INSTR, input=q, tools=[TOOL],
-                    tool_choice="required")
+                    tool_choice="auto")
         kinds = [i["type"] for i in t1["final"]["output"]]
         print(effort, kinds)
         if "reasoning" not in kinds:
