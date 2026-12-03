@@ -114,3 +114,11 @@ def test_no_path_lands_under_app_data_and_bad_input_is_refused(
     for unc in (r"\\attacker\share\x.zip", "//attacker/share/x.zip"):
         assert c.post(f"/sessions/{sid}/debug-bundle", json={"path": unc}).status_code == 400, unc
     assert c.post(f"/sessions/{sid}/debug-bundle").status_code == 422     # CSRF: JSON body
+
+
+def test_scrub_covers_openai_keys_and_spares_prose():
+    s = debug_bundle._scrub
+    for k in ("sk-proj-AbCdEf0123456789AbCdEf0123456789", "sk-AbCdEf0123456789AbCdEf0123",
+              "sk-proj-****abcd", "sk-proj-" + "*" * 40 + "abcd", KEY):
+        assert s(f"Incorrect API key provided: {k}.") == "Incorrect API key provided: [redacted key]."
+    assert s("risk-free task-management sk-learn") == "risk-free task-management sk-learn"
