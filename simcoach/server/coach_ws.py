@@ -25,7 +25,7 @@ from ..coach_tools import (
 )
 from ..driver import DriverProfile
 from ..format import format_laptime
-from ..model.base import TURN_TAG, TokenUsage
+from ..model.base import CHAT_ID, TURN_TAG, TokenUsage
 from ..model.factory import CoachUserError
 from ..race import live_race
 from ..thinking import MOVING_KPH, race_finished, race_reviewable, route
@@ -358,6 +358,9 @@ def register(app, deps) -> None:
             # thread's own context). A new chat has no id until it is saved.
             TURN_TAG.set(f"chat={chat_id_in or 'new'} "
                          f"turn={len(messages) + 1 if chat_id_in else 1}")
+            # #302: the same chat id routes the adapter's prompt cache (OpenAI); empty
+            # for a new chat. Set on every turn, in this turn's own worker thread.
+            CHAT_ID.set(str(chat_id_in) if chat_id_in else "")
             tier, intent, hint = "standard", None, ""
             routed = {"via": "repeat", "classify_ms": None}   # #183: how the tier was chosen
             if not last_answer:

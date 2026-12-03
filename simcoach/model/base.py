@@ -7,6 +7,9 @@ from typing import Protocol
 # #175: "chat=<id> turn=<n>" for the coach turn being answered, set by the server's
 # worker thread so an adapter's log lines (thinking text) name the turn they belong to.
 TURN_TAG: ContextVar[str] = ContextVar("coach_turn_tag", default="")
+# #302: the chat being answered, set beside TURN_TAG; an adapter may route its prompt
+# cache on it (OpenAI prompt_cache_key). Empty for a new chat that has no id yet.
+CHAT_ID: ContextVar[str] = ContextVar("coach_chat_id", default="")
 
 
 class CoachUserError(RuntimeError):
