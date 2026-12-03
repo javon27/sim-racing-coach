@@ -15,7 +15,7 @@ authors = [{name = "javon27"}]
 # Content-Type is a CORS-simple request, so no preflight fires and the guard is bypassed.
 # Verified on the same Body(...) route: 0.130.0 and 0.131.0 -> handler ran (200);
 # 0.132.0 and 0.141.1 -> 422. See tests/test_server_ingest.py.
-dependencies = ["numpy>=1.26", "anthropic>=0.40", "keyring>=25", "fastapi>=0.132", "uvicorn>=0.30", "websockets>=13", "openai==3.62.2"]
+dependencies = ["numpy>=1.26", "anthropic>=0.40", "keyring>=25", "fastapi>=0.132", "uvicorn>=0.30", "websockets>=13", "openai>=3.62.2"]
 
 # Explicit discovery: the repo is a flat layout with sibling non-package dirs
 # (site/, brand/, frontend/, packaging/), so setuptools auto-discovery bails with
