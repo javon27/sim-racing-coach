@@ -170,13 +170,18 @@ export interface VoiceSettings {
 export interface SettingsResponse {
   units: "metric" | "imperial";
   input_device: "wheel" | "controller";
-  model: "opus" | "sonnet" | "haiku";
+  // AI provider (absent from an older sidecar = Anthropic).
+  provider?: "anthropic" | "openai";
+  // A tier, or a legacy Claude name an older config still holds.
+  model: "deep" | "balanced" | "fast" | "opus" | "sonnet" | "haiku";
   corner_naming: "names" | "numbers";
   show_cost: boolean;
   log_level: string;
   driver: DriverProfile;
   voice: VoiceSettings;
   api_key_set: boolean;
+  // Per-provider key state; absent from an older sidecar (fall back to api_key_set).
+  api_keys_set?: { anthropic: boolean; openai: boolean };
   data_dir: string;
   app_version: string;
   lmu_build: string | null;
@@ -646,11 +651,11 @@ export function putSettings(cfg: Record<string, unknown>): Promise<SettingsRespo
   });
 }
 
-export function setApiKey(key: string): Promise<{ api_key_set: boolean }> {
+export function setApiKey(key: string, provider?: "anthropic" | "openai"): Promise<{ api_key_set: boolean }> {
   return request<{ api_key_set: boolean }>("/settings/api-key", {
     method: "POST",
     headers: JSON_HEADERS,
-    body: JSON.stringify({ key }),
+    body: JSON.stringify(provider ? { key, provider } : { key }),
   });
 }
 

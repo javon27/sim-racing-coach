@@ -210,6 +210,51 @@ describe("SettingsScreen", () => {
     expect(putSettings).toHaveBeenCalledWith(expect.objectContaining({ show_cost: false }));
   });
 
+  it("switching provider relabels the key field", async () => {
+    vi.mocked(getSettings).mockResolvedValue(
+      baseSettings({ provider: "anthropic", api_keys_set: { anthropic: true, openai: false } }),
+    );
+    vi.mocked(putSettings).mockImplementation(async (cfg) =>
+      baseSettings({ ...(cfg as Partial<SettingsResponse>), api_keys_set: { anthropic: true, openai: false } }),
+    );
+
+    render(SettingsScreen);
+
+    expect(await screen.findByLabelText(/Your Anthropic API key\. Stored in the OS keyring/)).toBeTruthy();
+    await fireEvent.change(screen.getByLabelText("Provider"), { target: { value: "openai" } });
+
+    expect(putSettings).toHaveBeenCalledWith(expect.objectContaining({ provider: "openai" }));
+    expect(await screen.findByLabelText(/Your OpenAI API key\. Stored in the OS keyring/)).toBeTruthy();
+    expect(screen.getByText("OpenAI API key")).toBeTruthy();
+    // The badge now reads OpenAI's state (not set), not Anthropic's.
+    expect(screen.queryByText("set ✓")).toBeNull();
+  });
+
+  it("saving a key sends the selected provider", async () => {
+    vi.mocked(getSettings).mockResolvedValue(
+      baseSettings({ provider: "openai", api_keys_set: { anthropic: false, openai: false } }),
+    );
+    vi.mocked(setApiKey).mockResolvedValue({ api_key_set: true });
+
+    render(SettingsScreen);
+
+    const input = await screen.findByLabelText("API key");
+    await fireEvent.input(input, { target: { value: "sk-openai-secret" } });
+    await fireEvent.click(screen.getByRole("button", { name: /save key/i }));
+
+    expect(setApiKey).toHaveBeenCalledWith("sk-openai-secret", "openai");
+  });
+
+  it("legacy sonnet shows as Balanced", async () => {
+    vi.mocked(getSettings).mockResolvedValue(baseSettings({ model: "sonnet" }));
+
+    render(SettingsScreen);
+
+    const select = (await screen.findByLabelText("Model")) as HTMLSelectElement;
+    expect(select.selectedOptions[0].textContent).toBe("Balanced");
+    expect(putSettings).not.toHaveBeenCalled();
+  });
+
   it("entering a key and clicking Save calls setApiKey", async () => {
     vi.mocked(getSettings).mockResolvedValue(baseSettings());
     vi.mocked(setApiKey).mockResolvedValue({ api_key_set: true });
@@ -220,7 +265,7 @@ describe("SettingsScreen", () => {
     await fireEvent.input(input, { target: { value: "sk-ant-secret" } });
     await fireEvent.click(screen.getByRole("button", { name: /save key/i }));
 
-    expect(setApiKey).toHaveBeenCalledWith("sk-ant-secret");
+    expect(setApiKey).toHaveBeenCalledWith("sk-ant-secret", "anthropic");
     expect(await screen.findByText(/key saved/i)).toBeTruthy();
   });
 
