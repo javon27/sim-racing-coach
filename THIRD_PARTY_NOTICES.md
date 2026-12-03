@@ -112,6 +112,7 @@ the frozen sidecar (`packaging/simcoach-sidecar.spec`). Build-only tools
 | more-itertools | 11.1.0 | MIT |
 | numpy | 2.5.2 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 |
 | onnxruntime | 1.30.0 | MIT |
+| openai | 3.62.2 | Apache-2.0 |
 | packaging | 26.3 | Apache-2.0 OR BSD-2-Clause |
 | protobuf | 7.36.1 | BSD-3-Clause |
 | pydantic | 2.13.4 | MIT |
