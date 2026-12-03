@@ -179,3 +179,49 @@ def test_report_bug_opens_fixed_prefilled_github_issue(tmp_path, monkeypatch, me
     from pathlib import Path
     assert str(tmp_path) not in url and str(Path.home()) not in q["body"][0]
     assert ":\\" not in q["body"][0]
+
+
+def test_set_openai_key_by_provider(tmp_path, monkeypatch, mem_keyring):
+    from simcoach import secrets
+    c, _ = _client(tmp_path, monkeypatch, mem_keyring)
+    r = c.post("/settings/api-key", json={"key": "sk-openai", "provider": "openai"})
+    assert r.status_code == 200
+    assert secrets.get_api_key("openai") == "sk-openai"
+    assert secrets.has_api_key("anthropic") is False
+    # no provider -> the configured one (anthropic)
+    c.post("/settings/api-key", json={"key": "sk-ant"})
+    assert secrets.get_api_key("anthropic") == "sk-ant"
+    for bad in ("fake", "bogus"):
+        assert c.post("/settings/api-key", json={"key": "k", "provider": bad}).status_code == 400
+
+
+def test_settings_reports_keys_per_provider(tmp_path, monkeypatch, mem_keyring):
+    c, _ = _client(tmp_path, monkeypatch, mem_keyring)
+    assert c.get("/settings").json()["api_keys_set"] == {"anthropic": False, "openai": False}
+    c.post("/settings/api-key", json={"key": "sk-openai", "provider": "openai"})
+    body = c.get("/settings").json()
+    assert body["api_keys_set"] == {"anthropic": False, "openai": True}
+    assert body["api_key_set"] is False          # selected provider is still anthropic
+    body = c.put("/settings", json={"provider": "openai"}).json()
+    assert body["provider"] == "openai" and body["api_key_set"] is True
+
+
+def test_put_rejects_unknown_provider(tmp_path, monkeypatch, mem_keyring):
+    c, _ = _client(tmp_path, monkeypatch, mem_keyring)
+    for bad in ("fake", "bogus", 3):
+        assert c.put("/settings", json={"provider": bad}).status_code == 400
+    assert c.get("/settings").json()["provider"] == "anthropic"
+
+
+def test_test_key_uses_selected_provider(tmp_path, monkeypatch, mem_keyring):
+    import simcoach.server.settings_routes as sr
+    seen = {}
+
+    def fake_make(**kw):
+        seen.update(kw)
+        return FakeModel()
+    monkeypatch.setattr(sr, "make_model", fake_make)
+    c, _ = _client(tmp_path, monkeypatch, mem_keyring)
+    c.put("/settings", json={"provider": "openai"})
+    assert c.post("/settings/test-key", json={}).json()["ok"] is True
+    assert seen["provider"] == "openai"
