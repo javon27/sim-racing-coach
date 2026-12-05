@@ -28,6 +28,14 @@ Copyright (C) 1993-2015 Carnegie Mellon University, redistributed under its BSD
 license (`simcoach/cmudict/LICENSE`). See `simcoach/cmudict/README.md` for the
 pinned commit.
 
+### rF2 Shared Memory Map Plugin: GPL-3.0
+`simcoach/lmu/plugin/rFactor2SharedMemoryMapPlugin64.dll` is The Iron Wolf's
+[rF2SharedMemoryMapPlugin](https://github.com/TheIronWolfModding/rF2SharedMemoryMapPlugin)
+(source code available at that repository), redistributed unmodified under the
+GNU General Public License v3.0 (`simcoach/lmu/plugin/LICENSE`). It is bundled as
+a standalone game plugin that Nestor copies into Le Mans Ultimate's `Plugins\`
+folder on user request — Nestor never links against or loads the DLL itself.
+
 ## Models downloaded at runtime (not in the repo)
 - **Kokoro-82M** text-to-speech (`kokoro-v1.0.onnx`, `voices-v1.0.bin`): Apache-2.0
   ([hexgrad/Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M)), fetched from the
@@ -52,7 +60,7 @@ pinned commit.
   Le Mans Ultimate ships under `Support/SharedMemoryInterface/`.
 - The buffer names and version preamble follow The Iron Wolf's
   [rF2SharedMemoryMapPlugin](https://github.com/TheIronWolfModding/rF2SharedMemoryMapPlugin)
-  (MIT), which publishes the shared memory Nestor reads.
+  (GPL-3.0), which publishes the shared memory Nestor reads.
 
 Le Mans Ultimate is a trademark of its owners. Nestor is not affiliated with or
 endorsed by Studio 397 or Motorsport Games.

@@ -18,14 +18,15 @@ If it helps your driving, you can [leave a tip on Ko-fi](https://ko-fi.com/javon
    (MSI or NSIS installer), or build from source (below).
 2. Open **Settings → AI / Coach**, paste your own [Anthropic API key](https://console.anthropic.com/)
    and pick a model.
-3. Make sure LMU loads the **rF2 Shared Memory Map Plugin**, which is how Nestor reads
-   live telemetry. Having CrewChief working is **not** a sign you have it: it can read
-   LMU without this plugin. Copy `rF2SharedMemoryMapPlugin64.dll` (from the
-   [plugin's releases](https://github.com/TheIronWolfModding/rF2SharedMemoryMapPlugin/releases))
-   into `Le Mans Ultimate\Plugins\` and start LMU once so it adds the plugin's entry
-   to `Le Mans Ultimate\UserData\player\CustomPluginVariables.JSON`. Set
-   `" Enabled": 1` in that entry and restart LMU.
-   Without it the status bar shows **No telemetry plugin**.
+3. Install the **rF2 Shared Memory Map Plugin**, which is how Nestor reads live
+   telemetry from LMU. Having CrewChief working is **not** a sign you have it:
+   CrewChief can read LMU without this plugin. Nestor offers to install and enable
+   it automatically on first launch — or anytime from **Settings → Le Mans Ultimate →
+   Install plugin** (or by clicking **No telemetry plugin** in the header).
+   *(Manual install: copy `rFactor2SharedMemoryMapPlugin64.dll` from
+   [TheIronWolfModding/rF2SharedMemoryMapPlugin](https://github.com/TheIronWolfModding/rF2SharedMemoryMapPlugin)
+   into `Le Mans Ultimate\Plugins\` and set `" Enabled": 1` under its entry in
+   `Le Mans Ultimate\UserData\player\CustomPluginVariables.JSON`, then restart LMU.)*
 4. Start LMU and drive. Laps are captured automatically; ask the coach between laps.
 
 Found a bug? **Settings → About → Report a bug** opens a prefilled GitHub issue;

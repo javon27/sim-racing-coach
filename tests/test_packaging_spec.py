@@ -37,6 +37,13 @@ def test_spec_bundles_the_vendored_cmudict_and_its_licence():
     assert (Path(__file__).parent.parent / "simcoach" / "cmudict" / "LICENSE").is_file()
 
 
+def test_spec_bundles_the_lmu_plugin_and_its_licence():
+    assert '"simcoach", "lmu", "plugin"' in SPEC and '"simcoach/lmu/plugin"' in SPEC
+    plugin_dir = Path(__file__).parent.parent / "simcoach" / "lmu" / "plugin"
+    assert (plugin_dir / "rFactor2SharedMemoryMapPlugin64.dll").is_file()
+    assert (plugin_dir / "LICENSE").is_file()
+
+
 def test_faster_whisper_imports_with_pyav_blocked(monkeypatch):
     # #221: the frozen sidecar excludes PyAV (its wheel bundles GPL x264/x265). With real
     # PyAV unimportable, faster_whisper must fail without the stub and import with it.

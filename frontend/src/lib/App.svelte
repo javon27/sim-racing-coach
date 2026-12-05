@@ -2,8 +2,10 @@
   import { onMount, tick } from "svelte";
   import { liveField } from "./live";
   import { eventFeed } from "./events";
+  import { getLmuPluginStatus, type LmuPluginStatus } from "./api";
   import { nextTheme, applyTheme, loadTheme, saveTheme, THEME_LABELS, THEME_ICONS, type ThemeMode } from "./theme";
   import SessionBar from "./SessionBar.svelte";
+  import PluginSetupDialog from "./PluginSetupDialog.svelte";
   import RaceStrip from "./RaceStrip.svelte";
   import LapList from "./LapList.svelte";
   import ChatPanel from "./ChatPanel.svelte";
@@ -29,6 +31,53 @@
   // null = a session was opened that has NO chat (show an empty new chat);
   // string = open that specific chat.
   let activeChatId: string | null | undefined = $state(undefined);
+
+  const PLUGIN_DISMISSED_KEY = "lmuPlugin.dismissed";
+  let pluginDialogStatus: LmuPluginStatus | null = $state(null);
+  let pluginDialogStartup = $state(false);
+  let pluginChecked = false;
+
+  function isPluginDismissed(): boolean {
+    try {
+      return localStorage.getItem(PLUGIN_DISMISSED_KEY) === "true";
+    } catch {
+      return false;
+    }
+  }
+
+  function dismissPluginForever() {
+    pluginDialogStatus = null;
+    try {
+      localStorage.setItem(PLUGIN_DISMISSED_KEY, "true");
+    } catch {
+      /* storage unavailable */
+    }
+  }
+
+  async function openPluginDialog() {
+    try {
+      pluginDialogStatus = await getLmuPluginStatus();
+      pluginDialogStartup = false;
+    } catch {
+      /* server unreachable — SessionBar already shows it */
+    }
+  }
+
+  $effect(() => {
+    if (!booted || pluginChecked) return;
+    pluginChecked = true;
+    if (isPluginDismissed()) return;
+    getLmuPluginStatus()
+      .then((st) => {
+        if ((st.state === "missing" || st.state === "disabled") && st.bundled) {
+          pluginDialogStatus = st;
+          pluginDialogStartup = true;
+        }
+      })
+      .catch(() => {
+        /* non-fatal: Settings still exposes the plugin installer */
+      });
+  });
 
   // Start the shared feeds once, for the whole app lifetime: the /live feed (the
   // Coach rail map's live car + next corner, #151) and the /events feed that
@@ -210,7 +259,7 @@
   </nav>
   <div class="content">
     <!-- The Coach screen's header. Sessions/Tracks/Settings have their own. -->
-    {#if screen === "coach"}<SessionBar />{/if}
+    {#if screen === "coach"}<SessionBar onpluginclick={openPluginDialog} />{/if}
     <div class="screens">
     <section class="screen" class:on={screen === "coach"}>
       <div class="app">
@@ -286,4 +335,16 @@
     </div>
   </div>
 </div>
+{#if pluginDialogStatus}
+  <PluginSetupDialog
+    status={pluginDialogStatus}
+    canDismissForever={pluginDialogStartup}
+    onclose={() => (pluginDialogStatus = null)}
+    ondismissforever={dismissPluginForever}
+    onopensettings={() => {
+      pluginDialogStatus = null;
+      screen = "settings";
+    }}
+  />
+{/if}
 {/if}

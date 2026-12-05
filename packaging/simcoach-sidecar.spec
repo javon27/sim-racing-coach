@@ -28,6 +28,11 @@ if os.path.isfile(_lexicon):
 # misaki lacks. Unconditional -- it's committed, and a build without it should fail.
 datas.append((os.path.join(ROOT, "simcoach", "cmudict"), "simcoach/cmudict"))
 
+# Bundled rF2 Shared Memory Map Plugin DLL + GPL-3.0 licence: copied into LMU\Plugins\
+# on user request so Nestor can read live telemetry. Separate game plugin (never
+# linked or loaded by Nestor). Unconditional -- a build without it should fail.
+datas.append((os.path.join(ROOT, "simcoach", "lmu", "plugin"), "simcoach/lmu/plugin"))
+
 # voice.py's `from faster_whisper import WhisperModel` is function-local (deferred),
 # but PyInstaller's static analysis still finds it via AST scan and pulls in the
 # ctranslate2 native DLL through it -- collect_all is for what that scan misses:

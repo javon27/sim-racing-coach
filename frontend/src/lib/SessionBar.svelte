@@ -7,7 +7,8 @@
   let {
     retryTries = 8,
     retryDelayMs = 750,
-  }: { retryTries?: number; retryDelayMs?: number } = $props();
+    onpluginclick,
+  }: { retryTries?: number; retryDelayMs?: number; onpluginclick?: () => void } = $props();
 
   let status: StatusResponse | null = $state(null);
   let units: SettingsResponse["units"] | null = $state(null);
@@ -88,7 +89,8 @@
       return {
         label: "No telemetry plugin",
         cls: "warn",
-        title: "LMU is running but the rF2 Shared Memory Map Plugin isn't loaded (missing, disabled, or an incompatible version), so no live telemetry. See Getting started in the README.",
+        pluginMissing: true,
+        title: "LMU is running but the rF2 Shared Memory Map Plugin isn't loaded. Click to install or enable it.",
       };
     return status?.lmu_connected
       ? { label: "In menus", cls: "idle" }
@@ -102,9 +104,15 @@
     <span class="sub">AI Sim Racing Coach</span>
   </div>
   {#if phase === "ok"}
-    <div class="game-status {gameStatus.cls}" title={gameStatus.title}>
-      <span class="ind"></span>{gameStatus.label}
-    </div>
+    {#if gameStatus.pluginMissing && onpluginclick}
+      <button type="button" class="game-status {gameStatus.cls}" title={gameStatus.title} onclick={onpluginclick}>
+        <span class="ind"></span>{gameStatus.label}
+      </button>
+    {:else}
+      <div class="game-status {gameStatus.cls}" title={gameStatus.title}>
+        <span class="ind"></span>{gameStatus.label}
+      </div>
+    {/if}
   {:else if phase === "connecting"}
     <div class="game-status idle"><span class="ind"></span>Connecting…</div>
   {:else}

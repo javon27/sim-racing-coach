@@ -960,3 +960,29 @@ export async function speak(
   }
   return res.arrayBuffer();
 }
+
+export interface LmuPluginStatus {
+  state: "ready" | "disabled" | "missing" | "lmu_not_found";
+  lmu_dir: string | null;
+  dll_installed: boolean;
+  enabled: boolean;
+  bundled: boolean;
+  lmu_running: boolean;
+  vc_runtime_found: boolean;
+}
+
+export interface LmuPluginInstallResult extends LmuPluginStatus {
+  restart_required: boolean;
+}
+
+export function getLmuPluginStatus(): Promise<LmuPluginStatus> {
+  return request<LmuPluginStatus>("/lmu/plugin/status");
+}
+
+export function installLmuPlugin(): Promise<LmuPluginInstallResult> {
+  return request<LmuPluginInstallResult>("/lmu/plugin/install", {
+    method: "POST",
+    headers: JSON_HEADERS,
+    body: JSON.stringify({}),
+  });
+}

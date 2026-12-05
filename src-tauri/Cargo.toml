@@ -1,6 +1,6 @@
 [package]
 name = "nestor"
-version = "0.3.0"
+version = "0.3.1"
 description = "Nestor - AI sim-racing coach"
 authors = ["javon27"]
 license = "MIT"

@@ -258,6 +258,24 @@ def register(app, deps) -> None:
         # /mapcapture/* (see comment above them).
         return ingest_all(store)
 
+    @app.get("/lmu/plugin/status")
+    def lmu_plugin_status():
+        from ..lmu.plugin import plugin_status
+        return plugin_status()
+
+    @app.post("/lmu/plugin/install")
+    def lmu_plugin_install(body: dict = Body(...)):
+        # Body(...) forces a JSON content-type -- CSRF guard, same mechanism as /ingest.
+        from ..lmu.plugin import install_plugin
+        try:
+            return install_plugin()
+        except FileNotFoundError as e:
+            raise HTTPException(404, str(e)) from e
+        except RuntimeError as e:
+            raise HTTPException(409, str(e)) from e
+        except OSError as e:
+            raise HTTPException(500, f"Couldn't install the plugin: {e.strerror or e}") from e
+
     @app.post("/sessions/{session_id}/debug-bundle")
     def debug_bundle_export(session_id: str, body: dict = Body(...)):
         # #267: Body(...) is the CSRF guard (as /ingest). `path` is the user's pick from

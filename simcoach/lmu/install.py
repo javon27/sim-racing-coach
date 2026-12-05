@@ -50,6 +50,14 @@ def _has_results(userdata: Path) -> bool:
     return (userdata / "Log" / "Results").is_dir()
 
 
+def _is_game_dir(root: Path) -> bool:
+    return (
+        (root / "UserData").is_dir()
+        or (root / "Plugins").is_dir()
+        or (root / "Le Mans Ultimate.exe").is_file()
+    )
+
+
 def _steam_userdata_dir() -> Path | None:
     try:
         base = _steam_base()
@@ -104,6 +112,29 @@ def lmu_build() -> str | None:
             m = re.search(r'"buildid"\s+"(\d+)"', text)
             if m:
                 return m.group(1)
+    except Exception:
+        pass
+    return None
+
+
+def lmu_game_dir() -> Path | None:
+    """LMU's game root directory (contains Plugins/ and UserData/). Works even on
+    a fresh install that has not saved any result logs yet. Never raises."""
+    try:
+        override = _override_dir()
+        if override:
+            cand = override.parent if override.name.lower() == "userdata" else override
+            if _is_game_dir(cand):
+                return cand
+        base = _steam_base()
+        if base:
+            for lib in _steam_libraries(base):
+                cand = lib / "steamapps" / "common" / "Le Mans Ultimate"
+                if _is_game_dir(cand):
+                    return cand
+        for ud in _FALLBACK_USERDATA_DIRS:
+            if _is_game_dir(ud.parent):
+                return ud.parent
     except Exception:
         pass
     return None

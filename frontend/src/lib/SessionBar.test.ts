@@ -76,10 +76,13 @@ describe("SessionBar", () => {
     view.unmount();
 
     // LMU up but the rF2 shared-memory plugin isn't loaded: say so, not "In menus".
-    view = render(SessionBar);
+    const onPluginClick = vi.fn();
+    view = render(SessionBar, { props: { onpluginclick: onPluginClick } });
     pushStatus({ track: null, car: null, activity: null, smm_found: false });
-    expect(await screen.findByText("No telemetry plugin")).toBeTruthy();
+    const pluginBtn = await screen.findByRole("button", { name: "No telemetry plugin" });
     expect(screen.queryByText("In menus")).toBeNull();
+    await fireEvent.click(pluginBtn);
+    expect(onPluginClick).toHaveBeenCalledTimes(1);
     view.unmount();
 
     // Unknown (LMU just exited / read error) never accuses the plugin.

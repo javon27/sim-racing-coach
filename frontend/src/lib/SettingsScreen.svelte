@@ -21,6 +21,8 @@
     ttsCacheStats,
     ttsCacheClear,
     reportBug,
+    getLmuPluginStatus,
+    installLmuPlugin,
     type SettingsResponse,
     type IngestResult,
     type DriverProfileData,
@@ -28,6 +30,7 @@
     type VoiceStatus,
     type KokoroStatus,
     type TtsCacheStats,
+    type LmuPluginStatus,
   } from "./api";
   import { eventFeed } from "./events";
   import InfoTip from "./InfoTip.svelte";
@@ -56,6 +59,9 @@
   let importStatus: string | null = $state(null);
   let importing = $state(false);
   let lmuStatus: string | null = $state(null);
+  let pluginInfo: LmuPluginStatus | null = $state(null);
+  let installingPlugin = $state(false);
+  let pluginMsg: string | null = $state(null);
 
   // --- Voice (#104) ---
   let voiceStatusInfo: VoiceStatus | null = $state(null);
@@ -445,11 +451,55 @@
     settings = { ...settings, lmu_player_names: settings.lmu_player_names.filter((_, idx) => idx !== i) };
   }
 
+  async function loadPluginStatus() {
+    try {
+      pluginInfo = await getLmuPluginStatus();
+    } catch {
+      /* stays null until the server responds */
+    }
+  }
+
+  async function runPluginInstall() {
+    installingPlugin = true;
+    pluginMsg = null;
+    try {
+      const res = await installLmuPlugin();
+      pluginInfo = res;
+      window.dispatchEvent(new Event("plugin-changed"));
+      if (res.restart_required) {
+        pluginMsg = "Plugin installed and enabled — restart LMU so it loads it.";
+      } else {
+        pluginMsg = "Plugin installed and enabled.";
+      }
+      if (!res.vc_runtime_found) {
+        pluginMsg += " Note: MSVCR120.dll wasn't detected; if LMU doesn't load the plugin, run the VC++ runtime installer in Le Mans Ultimate\\Support\\Runtimes.";
+      }
+    } catch (e) {
+      pluginMsg = failureReason(e);
+    } finally {
+      installingPlugin = false;
+    }
+  }
+
+  function pluginStatusLabel(st: LmuPluginStatus): string {
+    switch (st.state) {
+      case "ready":
+        return "Installed and enabled";
+      case "disabled":
+        return "Installed (disabled in CustomPluginVariables.JSON)";
+      case "missing":
+        return "Not installed";
+      case "lmu_not_found":
+        return "LMU folder not found";
+    }
+  }
+
   async function saveLmuSettings() {
     lmuStatus = "Saving…";
     try {
       await saveConfig();
       lmuStatus = "Saved.";
+      await loadPluginStatus();
     } catch {
       lmuStatus = "Save failed.";
     }
@@ -463,7 +513,8 @@
       const path = await open({ directory: true, multiple: false });
       if (typeof path === "string") {
         settings.lmu_dir = path;
-        saveConfig();
+        await saveConfig();
+        await loadPluginStatus();
       }
     } catch (e) {
       browseStatus = "Could not open folder picker.";
@@ -502,6 +553,9 @@
   let distillStatus: string | null = $state(null);
 
   onMount(() => {
+    loadPluginStatus();
+    const onPluginChanged = () => { loadPluginStatus(); };
+    window.addEventListener("plugin-changed", onPluginChanged);
     (async () => {
       try {
         const [p, st] = await Promise.all([getProfile(), getStatus()]);
@@ -513,6 +567,7 @@
         /* profile section just stays empty if this fails */
       }
     })();
+    return () => window.removeEventListener("plugin-changed", onPluginChanged);
   });
 
   async function saveSummary() {
@@ -1061,7 +1116,32 @@
     </section>
 
     <section class="grp">
-      <h3>LMU history</h3>
+      <h3>Le Mans Ultimate</h3>
+      <div class="field">
+        <span class="lbl">Telemetry plugin<InfoTip text="Installs rFactor2SharedMemoryMapPlugin64.dll into LMU\Plugins and enables it in CustomPluginVariables.JSON so Nestor can read live telemetry." /></span>
+        <div class="control">
+          <span class="val">{pluginInfo ? pluginStatusLabel(pluginInfo) : "Checking…"}</span>
+          {#if pluginInfo && pluginInfo.state !== "lmu_not_found"}
+            <button
+              type="button"
+              class={pluginInfo.state === "ready" ? "" : "primary"}
+              onclick={runPluginInstall}
+              disabled={installingPlugin || !pluginInfo.bundled}
+            >
+              {#if installingPlugin}
+                Installing…
+              {:else if pluginInfo.state === "ready"}
+                Reinstall
+              {:else if pluginInfo.state === "disabled"}
+                Enable plugin
+              {:else}
+                Install plugin
+              {/if}
+            </button>
+          {/if}
+        </div>
+      </div>
+      {#if pluginMsg}<p class="status">{pluginMsg}</p>{/if}
       <div class="field">
         <span class="lbl">LMU dir<InfoTip text="Folder where LMU stores UserData (result logs). Auto-detected; override if needed." /></span>
         <div class="control">
