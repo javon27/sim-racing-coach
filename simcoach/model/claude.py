@@ -4,7 +4,7 @@ from collections.abc import Callable, Iterator
 
 import anthropic
 
-from .base import TURN_TAG, CoachUserError, RunResult, TokenUsage
+from .base import TURN_TAG, CoachUserError, RunResult, TokenUsage, _json_object
 
 _log = logging.getLogger(__name__)
 
@@ -96,8 +96,14 @@ class ClaudeModel:
             msg = _api_error_message(e)
             if msg is None:
                 raise
-            raise CoachUserError(msg) from e
-        return _first_text(resp)
+            # Raised AFTER the except block (no __cause__/__context__): the SDK chain can
+            # carry request headers (a key) into server.log.
+            _log.warning("API error: %s status=%s code=%s", type(e).__name__,
+                         getattr(e, "status_code", None), getattr(e, "code", None))
+            err = CoachUserError(msg)
+        else:
+            return _first_text(resp)
+        raise err
 
     def classify(self, prompt: str, schema: dict, *,
                  timeout: float) -> tuple[dict | None, TokenUsage]:
@@ -208,7 +214,14 @@ class ClaudeModel:
             msg = _api_error_message(e)
             if msg is None:
                 raise
-            raise CoachUserError(msg) from e
+            # Raised AFTER the except block (no __cause__/__context__): the SDK chain can
+            # carry request headers (a key) into server.log.
+            _log.warning("API error: %s status=%s code=%s", type(e).__name__,
+                         getattr(e, "status_code", None), getattr(e, "code", None))
+            err = CoachUserError(msg)
+        else:
+            return
+        raise err
 
     def _run_stream(self, system, messages, tools, dispatch, force_tool, thinking):
         # Copy so we don't mutate the caller's history (the coach appends only the
@@ -325,18 +338,6 @@ def _usage_of(resp) -> TokenUsage:
         cache_read=getattr(u, "cache_read_input_tokens", 0) or 0,
         cache_write=getattr(u, "cache_creation_input_tokens", 0) or 0,
     )
-
-
-def _json_object(text: str) -> dict | None:
-    """The one JSON object in `text` (a model may fence it), or None."""
-    start, end = text.find("{"), text.rfind("}")
-    if start < 0 or end < start:
-        return None
-    try:
-        obj = json.loads(text[start:end + 1])
-    except ValueError:
-        return None
-    return obj if isinstance(obj, dict) else None
 
 
 def _first_text(resp) -> str:

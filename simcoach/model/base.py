@@ -1,3 +1,4 @@
+import json
 from collections.abc import Callable, Iterator
 from contextvars import ContextVar
 from dataclasses import dataclass
@@ -6,6 +7,9 @@ from typing import Protocol
 # #175: "chat=<id> turn=<n>" for the coach turn being answered, set by the server's
 # worker thread so an adapter's log lines (thinking text) name the turn they belong to.
 TURN_TAG: ContextVar[str] = ContextVar("coach_turn_tag", default="")
+# #302: the chat being answered, set beside TURN_TAG; an adapter may route its prompt
+# cache on it (OpenAI prompt_cache_key). Empty for a new chat that has no id yet.
+CHAT_ID: ContextVar[str] = ContextVar("coach_chat_id", default="")
 
 
 class CoachUserError(RuntimeError):
@@ -143,3 +147,15 @@ class Model(Protocol):
         Returns (the object, or None on any failure -- bad JSON, an API error, a
         timeout; what the call billed). Never raises."""
         ...
+
+
+def _json_object(text: str) -> dict | None:
+    """The one JSON object in `text` (a model may fence it), or None."""
+    start, end = text.find("{"), text.rfind("}")
+    if start < 0 or end < start:
+        return None
+    try:
+        obj = json.loads(text[start:end + 1])
+    except ValueError:
+        return None
+    return obj if isinstance(obj, dict) else None

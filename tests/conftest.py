@@ -203,6 +203,15 @@ def _no_live_game(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _isolated_data_dir(monkeypatch, tmp_path_factory):
+    """The suite must not read (or write a starter file into) the driver's real
+    %APPDATA%/SimCoach config: a box set to provider "openai" turned
+    test_make_model_default_provider_from_env red. Tests that need their own dir
+    set SIMCOACH_DATA_DIR themselves (their setenv wins, being later)."""
+    monkeypatch.setenv("SIMCOACH_DATA_DIR", str(tmp_path_factory.mktemp("data")))
+
+
+@pytest.fixture(autouse=True)
 def _isolated_car_lookup(monkeypatch):
     """The suite must not read the driver's real LMU Results dir (#179): car_lookup's
     entry-table cache would scan however many thousand real result XMLs live there,

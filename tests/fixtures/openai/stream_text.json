@@ -1,0 +1,765 @@
+{
+ "request": {
+  "model": "gpt-6-luna",
+  "store": false,
+  "include": [
+   "reasoning.encrypted_content"
+  ],
+  "reasoning": {
+   "effort": "low"
+  },
+  "instructions": "You are a terse racing coach.",
+  "input": "In one sentence, what is trail braking?"
+ },
+ "events": [
+  {
+   "response": {
+    "id": "resp_04fe969cdb2951f7016b10ea91b81c87d2a233d8f86a96bca0",
+    "access_programs": null,
+    "created_at": 1796270737.0,
+    "error": null,
+    "incomplete_details": null,
+    "instructions": "You are a terse racing coach.",
+    "metadata": {},
+    "model": "gpt-6-luna",
+    "object": "response",
+    "output": [],
+    "parallel_tool_calls": true,
+    "temperature": 1.0,
+    "tool_choice": "auto",
+    "tools": [],
+    "top_p": 0.98,
+    "background": false,
+    "completed_at": null,
+    "conversation": null,
+    "image": {
+     "context_compression": "disabled"
+    },
+    "input_transformations": [],
+    "max_output_tokens": null,
+    "max_tool_calls": null,
+    "moderation": null,
+    "previous_response_id": null,
+    "prompt": null,
+    "prompt_cache_diagnostics": null,
+    "prompt_cache_key": null,
+    "prompt_cache_options": null,
+    "prompt_cache_retention": "24h",
+    "reasoning": {
+     "context": "all_turns",
+     "effort": "low",
+     "generate_summary": null,
+     "mode": "standard",
+     "summary": null
+    },
+    "safety_identifier": null,
+    "service_tier": "auto",
+    "status": "in_progress",
+    "text": {
+     "format": {
+      "type": "text"
+     },
+     "verbosity": "medium"
+    },
+    "tool_usage": {
+     "image_gen": {
+      "input_tokens": 0,
+      "input_tokens_details": {
+       "image_tokens": 0,
+       "text_tokens": 0
+      },
+      "output_tokens": 0,
+      "total_tokens": 0,
+      "cached_tokens": null,
+      "cached_tokens_details": null,
+      "output_tokens_details": {
+       "image_tokens": 0,
+       "text_tokens": 0
+      }
+     },
+     "web_search": {
+      "num_requests": 0
+     }
+    },
+    "top_logprobs": 0,
+    "truncation": "disabled",
+    "usage": null,
+    "user": null,
+    "frequency_penalty": 0.0,
+    "presence_penalty": 0.0,
+    "store": false
+   },
+   "sequence_number": 0,
+   "type": "response.created"
+  },
+  {
+   "response": {
+    "id": "resp_04fe969cdb2951f7016b10ea91b81c87d2a233d8f86a96bca0",
+    "access_programs": null,
+    "created_at": 1796270737.0,
+    "error": null,
+    "incomplete_details": null,
+    "instructions": "You are a terse racing coach.",
+    "metadata": {},
+    "model": "gpt-6-luna",
+    "object": "response",
+    "output": [],
+    "parallel_tool_calls": true,
+    "temperature": 1.0,
+    "tool_choice": "auto",
+    "tools": [],
+    "top_p": 0.98,
+    "background": false,
+    "completed_at": null,
+    "conversation": null,
+    "image": {
+     "context_compression": "disabled"
+    },
+    "input_transformations": [],
+    "max_output_tokens": null,
+    "max_tool_calls": null,
+    "moderation": null,
+    "previous_response_id": null,
+    "prompt": null,
+    "prompt_cache_diagnostics": null,
+    "prompt_cache_key": null,
+    "prompt_cache_options": null,
+    "prompt_cache_retention": "24h",
+    "reasoning": {
+     "context": "all_turns",
+     "effort": "low",
+     "generate_summary": null,
+     "mode": "standard",
+     "summary": null
+    },
+    "safety_identifier": null,
+    "service_tier": "auto",
+    "status": "in_progress",
+    "text": {
+     "format": {
+      "type": "text"
+     },
+     "verbosity": "medium"
+    },
+    "tool_usage": {
+     "image_gen": {
+      "input_tokens": 0,
+      "input_tokens_details": {
+       "image_tokens": 0,
+       "text_tokens": 0
+      },
+      "output_tokens": 0,
+      "total_tokens": 0,
+      "cached_tokens": null,
+      "cached_tokens_details": null,
+      "output_tokens_details": {
+       "image_tokens": 0,
+       "text_tokens": 0
+      }
+     },
+     "web_search": {
+      "num_requests": 0
+     }
+    },
+    "top_logprobs": 0,
+    "truncation": "disabled",
+    "usage": null,
+    "user": null,
+    "frequency_penalty": 0.0,
+    "presence_penalty": 0.0,
+    "store": false
+   },
+   "sequence_number": 1,
+   "type": "response.in_progress"
+  },
+  {
+   "item": {
+    "id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+    "content": [],
+    "role": "assistant",
+    "status": "in_progress",
+    "type": "message",
+    "phase": "final_answer"
+   },
+   "output_index": 0,
+   "sequence_number": 2,
+   "type": "response.output_item.added"
+  },
+  {
+   "content_index": 0,
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "output_index": 0,
+   "part": {
+    "annotations": [],
+    "text": "",
+    "type": "output_text",
+    "logprobs": []
+   },
+   "sequence_number": 3,
+   "type": "response.content_part.added"
+  },
+  {
+   "content_index": 0,
+   "delta": "Trail",
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "logprobs": [],
+   "output_index": 0,
+   "sequence_number": 4,
+   "type": "response.output_text.delta",
+   "snapshot": "Trail"
+  },
+  {
+   "content_index": 0,
+   "delta": " braking",
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "logprobs": [],
+   "output_index": 0,
+   "sequence_number": 5,
+   "type": "response.output_text.delta",
+   "snapshot": "Trail braking"
+  },
+  {
+   "content_index": 0,
+   "delta": " is",
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "logprobs": [],
+   "output_index": 0,
+   "sequence_number": 6,
+   "type": "response.output_text.delta",
+   "snapshot": "Trail braking is"
+  },
+  {
+   "content_index": 0,
+   "delta": " gradually",
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "logprobs": [],
+   "output_index": 0,
+   "sequence_number": 7,
+   "type": "response.output_text.delta",
+   "snapshot": "Trail braking is gradually"
+  },
+  {
+   "content_index": 0,
+   "delta": " releasing",
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "logprobs": [],
+   "output_index": 0,
+   "sequence_number": 8,
+   "type": "response.output_text.delta",
+   "snapshot": "Trail braking is gradually releasing"
+  },
+  {
+   "content_index": 0,
+   "delta": " the",
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "logprobs": [],
+   "output_index": 0,
+   "sequence_number": 9,
+   "type": "response.output_text.delta",
+   "snapshot": "Trail braking is gradually releasing the"
+  },
+  {
+   "content_index": 0,
+   "delta": " brakes",
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "logprobs": [],
+   "output_index": 0,
+   "sequence_number": 10,
+   "type": "response.output_text.delta",
+   "snapshot": "Trail braking is gradually releasing the brakes"
+  },
+  {
+   "content_index": 0,
+   "delta": " as",
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "logprobs": [],
+   "output_index": 0,
+   "sequence_number": 11,
+   "type": "response.output_text.delta",
+   "snapshot": "Trail braking is gradually releasing the brakes as"
+  },
+  {
+   "content_index": 0,
+   "delta": " you",
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "logprobs": [],
+   "output_index": 0,
+   "sequence_number": 12,
+   "type": "response.output_text.delta",
+   "snapshot": "Trail braking is gradually releasing the brakes as you"
+  },
+  {
+   "content_index": 0,
+   "delta": " turn",
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "logprobs": [],
+   "output_index": 0,
+   "sequence_number": 13,
+   "type": "response.output_text.delta",
+   "snapshot": "Trail braking is gradually releasing the brakes as you turn"
+  },
+  {
+   "content_index": 0,
+   "delta": " into",
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "logprobs": [],
+   "output_index": 0,
+   "sequence_number": 14,
+   "type": "response.output_text.delta",
+   "snapshot": "Trail braking is gradually releasing the brakes as you turn into"
+  },
+  {
+   "content_index": 0,
+   "delta": " a",
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "logprobs": [],
+   "output_index": 0,
+   "sequence_number": 15,
+   "type": "response.output_text.delta",
+   "snapshot": "Trail braking is gradually releasing the brakes as you turn into a"
+  },
+  {
+   "content_index": 0,
+   "delta": " corner",
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "logprobs": [],
+   "output_index": 0,
+   "sequence_number": 16,
+   "type": "response.output_text.delta",
+   "snapshot": "Trail braking is gradually releasing the brakes as you turn into a corner"
+  },
+  {
+   "content_index": 0,
+   "delta": ",",
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "logprobs": [],
+   "output_index": 0,
+   "sequence_number": 17,
+   "type": "response.output_text.delta",
+   "snapshot": "Trail braking is gradually releasing the brakes as you turn into a corner,"
+  },
+  {
+   "content_index": 0,
+   "delta": " carrying",
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "logprobs": [],
+   "output_index": 0,
+   "sequence_number": 18,
+   "type": "response.output_text.delta",
+   "snapshot": "Trail braking is gradually releasing the brakes as you turn into a corner, carrying"
+  },
+  {
+   "content_index": 0,
+   "delta": " braking",
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "logprobs": [],
+   "output_index": 0,
+   "sequence_number": 19,
+   "type": "response.output_text.delta",
+   "snapshot": "Trail braking is gradually releasing the brakes as you turn into a corner, carrying braking"
+  },
+  {
+   "content_index": 0,
+   "delta": " force",
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "logprobs": [],
+   "output_index": 0,
+   "sequence_number": 20,
+   "type": "response.output_text.delta",
+   "snapshot": "Trail braking is gradually releasing the brakes as you turn into a corner, carrying braking force"
+  },
+  {
+   "content_index": 0,
+   "delta": " past",
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "logprobs": [],
+   "output_index": 0,
+   "sequence_number": 21,
+   "type": "response.output_text.delta",
+   "snapshot": "Trail braking is gradually releasing the brakes as you turn into a corner, carrying braking force past"
+  },
+  {
+   "content_index": 0,
+   "delta": " turn",
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "logprobs": [],
+   "output_index": 0,
+   "sequence_number": 22,
+   "type": "response.output_text.delta",
+   "snapshot": "Trail braking is gradually releasing the brakes as you turn into a corner, carrying braking force past turn"
+  },
+  {
+   "content_index": 0,
+   "delta": "-in",
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "logprobs": [],
+   "output_index": 0,
+   "sequence_number": 23,
+   "type": "response.output_text.delta",
+   "snapshot": "Trail braking is gradually releasing the brakes as you turn into a corner, carrying braking force past turn-in"
+  },
+  {
+   "content_index": 0,
+   "delta": " to",
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "logprobs": [],
+   "output_index": 0,
+   "sequence_number": 24,
+   "type": "response.output_text.delta",
+   "snapshot": "Trail braking is gradually releasing the brakes as you turn into a corner, carrying braking force past turn-in to"
+  },
+  {
+   "content_index": 0,
+   "delta": " help",
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "logprobs": [],
+   "output_index": 0,
+   "sequence_number": 25,
+   "type": "response.output_text.delta",
+   "snapshot": "Trail braking is gradually releasing the brakes as you turn into a corner, carrying braking force past turn-in to help"
+  },
+  {
+   "content_index": 0,
+   "delta": " control",
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "logprobs": [],
+   "output_index": 0,
+   "sequence_number": 26,
+   "type": "response.output_text.delta",
+   "snapshot": "Trail braking is gradually releasing the brakes as you turn into a corner, carrying braking force past turn-in to help control"
+  },
+  {
+   "content_index": 0,
+   "delta": " speed",
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "logprobs": [],
+   "output_index": 0,
+   "sequence_number": 27,
+   "type": "response.output_text.delta",
+   "snapshot": "Trail braking is gradually releasing the brakes as you turn into a corner, carrying braking force past turn-in to help control speed"
+  },
+  {
+   "content_index": 0,
+   "delta": " and",
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "logprobs": [],
+   "output_index": 0,
+   "sequence_number": 28,
+   "type": "response.output_text.delta",
+   "snapshot": "Trail braking is gradually releasing the brakes as you turn into a corner, carrying braking force past turn-in to help control speed and"
+  },
+  {
+   "content_index": 0,
+   "delta": " load",
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "logprobs": [],
+   "output_index": 0,
+   "sequence_number": 29,
+   "type": "response.output_text.delta",
+   "snapshot": "Trail braking is gradually releasing the brakes as you turn into a corner, carrying braking force past turn-in to help control speed and load"
+  },
+  {
+   "content_index": 0,
+   "delta": " the",
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "logprobs": [],
+   "output_index": 0,
+   "sequence_number": 30,
+   "type": "response.output_text.delta",
+   "snapshot": "Trail braking is gradually releasing the brakes as you turn into a corner, carrying braking force past turn-in to help control speed and load the"
+  },
+  {
+   "content_index": 0,
+   "delta": " front",
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "logprobs": [],
+   "output_index": 0,
+   "sequence_number": 31,
+   "type": "response.output_text.delta",
+   "snapshot": "Trail braking is gradually releasing the brakes as you turn into a corner, carrying braking force past turn-in to help control speed and load the front"
+  },
+  {
+   "content_index": 0,
+   "delta": " tires",
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "logprobs": [],
+   "output_index": 0,
+   "sequence_number": 32,
+   "type": "response.output_text.delta",
+   "snapshot": "Trail braking is gradually releasing the brakes as you turn into a corner, carrying braking force past turn-in to help control speed and load the front tires"
+  },
+  {
+   "content_index": 0,
+   "delta": ".",
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "logprobs": [],
+   "output_index": 0,
+   "sequence_number": 33,
+   "type": "response.output_text.delta",
+   "snapshot": "Trail braking is gradually releasing the brakes as you turn into a corner, carrying braking force past turn-in to help control speed and load the front tires."
+  },
+  {
+   "content_index": 0,
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "logprobs": [],
+   "output_index": 0,
+   "sequence_number": 34,
+   "text": "Trail braking is gradually releasing the brakes as you turn into a corner, carrying braking force past turn-in to help control speed and load the front tires.",
+   "type": "response.output_text.done",
+   "parsed": null
+  },
+  {
+   "content_index": 0,
+   "item_id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+   "output_index": 0,
+   "part": {
+    "annotations": [],
+    "text": "Trail braking is gradually releasing the brakes as you turn into a corner, carrying braking force past turn-in to help control speed and load the front tires.",
+    "type": "output_text",
+    "logprobs": []
+   },
+   "sequence_number": 35,
+   "type": "response.content_part.done"
+  },
+  {
+   "item": {
+    "id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+    "content": [
+     {
+      "annotations": [],
+      "text": "Trail braking is gradually releasing the brakes as you turn into a corner, carrying braking force past turn-in to help control speed and load the front tires.",
+      "type": "output_text",
+      "logprobs": []
+     }
+    ],
+    "role": "assistant",
+    "status": "completed",
+    "type": "message",
+    "phase": "final_answer"
+   },
+   "output_index": 0,
+   "sequence_number": 36,
+   "type": "response.output_item.done"
+  },
+  {
+   "response": {
+    "id": "resp_04fe969cdb2951f7016b10ea91b81c87d2a233d8f86a96bca0",
+    "access_programs": null,
+    "created_at": 1796270737.0,
+    "error": null,
+    "incomplete_details": null,
+    "instructions": "You are a terse racing coach.",
+    "metadata": {},
+    "model": "gpt-6-luna",
+    "object": "response",
+    "output": [
+     {
+      "id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+      "content": [
+       {
+        "annotations": [],
+        "text": "Trail braking is gradually releasing the brakes as you turn into a corner, carrying braking force past turn-in to help control speed and load the front tires.",
+        "type": "output_text",
+        "logprobs": [],
+        "parsed": null
+       }
+      ],
+      "role": "assistant",
+      "status": "completed",
+      "type": "message",
+      "phase": "final_answer"
+     }
+    ],
+    "parallel_tool_calls": true,
+    "temperature": 1.0,
+    "tool_choice": "auto",
+    "tools": [],
+    "top_p": 0.98,
+    "background": false,
+    "completed_at": 1796270738.0,
+    "conversation": null,
+    "image": {
+     "context_compression": "disabled"
+    },
+    "input_transformations": [],
+    "max_output_tokens": null,
+    "max_tool_calls": null,
+    "moderation": null,
+    "previous_response_id": null,
+    "prompt": null,
+    "prompt_cache_diagnostics": null,
+    "prompt_cache_key": null,
+    "prompt_cache_options": null,
+    "prompt_cache_retention": "24h",
+    "reasoning": {
+     "context": "all_turns",
+     "effort": "low",
+     "generate_summary": null,
+     "mode": "standard",
+     "summary": null
+    },
+    "safety_identifier": null,
+    "service_tier": "default",
+    "status": "completed",
+    "text": {
+     "format": {
+      "type": "text"
+     },
+     "verbosity": "medium"
+    },
+    "tool_usage": {
+     "image_gen": {
+      "input_tokens": 0,
+      "input_tokens_details": {
+       "image_tokens": 0,
+       "text_tokens": 0
+      },
+      "output_tokens": 0,
+      "total_tokens": 0,
+      "cached_tokens": null,
+      "cached_tokens_details": null,
+      "output_tokens_details": {
+       "image_tokens": 0,
+       "text_tokens": 0
+      }
+     },
+     "web_search": {
+      "num_requests": 0
+     }
+    },
+    "top_logprobs": 0,
+    "truncation": "disabled",
+    "usage": {
+     "input_tokens": 26,
+     "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cached_tokens": 0,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 0
+      }
+     },
+     "output_tokens": 34,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 60
+    },
+    "user": null,
+    "frequency_penalty": 0.0,
+    "presence_penalty": 0.0,
+    "store": false
+   },
+   "sequence_number": 37,
+   "type": "response.completed"
+  }
+ ],
+ "final": {
+  "id": "resp_04fe969cdb2951f7016b10ea91b81c87d2a233d8f86a96bca0",
+  "access_programs": null,
+  "created_at": 1796270737.0,
+  "error": null,
+  "incomplete_details": null,
+  "instructions": "You are a terse racing coach.",
+  "metadata": {},
+  "model": "gpt-6-luna",
+  "object": "response",
+  "output": [
+   {
+    "id": "msg_04fe969cdb2951f7016b10ea91fdb487d2b565ea56efd89ba6",
+    "content": [
+     {
+      "annotations": [],
+      "text": "Trail braking is gradually releasing the brakes as you turn into a corner, carrying braking force past turn-in to help control speed and load the front tires.",
+      "type": "output_text",
+      "logprobs": [],
+      "parsed": null
+     }
+    ],
+    "role": "assistant",
+    "status": "completed",
+    "type": "message",
+    "phase": "final_answer"
+   }
+  ],
+  "parallel_tool_calls": true,
+  "temperature": 1.0,
+  "tool_choice": "auto",
+  "tools": [],
+  "top_p": 0.98,
+  "background": false,
+  "completed_at": 1796270738.0,
+  "conversation": null,
+  "image": {
+   "context_compression": "disabled"
+  },
+  "input_transformations": [],
+  "max_output_tokens": null,
+  "max_tool_calls": null,
+  "moderation": null,
+  "previous_response_id": null,
+  "prompt": null,
+  "prompt_cache_diagnostics": null,
+  "prompt_cache_key": null,
+  "prompt_cache_options": null,
+  "prompt_cache_retention": "24h",
+  "reasoning": {
+   "context": "all_turns",
+   "effort": "low",
+   "generate_summary": null,
+   "mode": "standard",
+   "summary": null
+  },
+  "safety_identifier": null,
+  "service_tier": "default",
+  "status": "completed",
+  "text": {
+   "format": {
+    "type": "text"
+   },
+   "verbosity": "medium"
+  },
+  "tool_usage": {
+   "image_gen": {
+    "input_tokens": 0,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    },
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "cached_tokens": null,
+    "cached_tokens_details": null,
+    "output_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    }
+   },
+   "web_search": {
+    "num_requests": 0
+   }
+  },
+  "top_logprobs": 0,
+  "truncation": "disabled",
+  "usage": {
+   "input_tokens": 26,
+   "input_tokens_details": {
+    "cache_write_tokens": 0,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 0
+    }
+   },
+   "output_tokens": 34,
+   "output_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "total_tokens": 60
+  },
+  "user": null,
+  "frequency_penalty": 0.0,
+  "presence_penalty": 0.0,
+  "store": false
+ }
+}

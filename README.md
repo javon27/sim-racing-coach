@@ -17,7 +17,7 @@ If it helps your driving, you can [leave a tip on Ko-fi](https://ko-fi.com/javon
 1. Install from the latest [GitHub Release](https://github.com/javon27/sim-racing-coach/releases)
    (MSI or NSIS installer), or build from source (below).
 2. Open **Settings → AI / Coach**, paste your own [Anthropic API key](https://console.anthropic.com/)
-   and pick a model.
+   (or an [OpenAI API key](https://platform.openai.com/), beta) and pick a model.
 3. Make sure LMU loads the **rF2 Shared Memory Map Plugin**, which is how Nestor reads
    live telemetry. Having CrewChief working is **not** a sign you have it: it can read
    LMU without this plugin. Copy `rF2SharedMemoryMapPlugin64.dll` (from the
@@ -32,8 +32,9 @@ Found a bug? **Settings → About → Report a bug** opens a prefilled GitHub is
 attach the session's **Export** zip from the Sessions screen.
 
 **Bring your own key.** Nestor has no server and no account: the coach calls the
-Anthropic API directly with your key, which is stored in the Windows Credential
-Manager, never in a file. You pay Anthropic for what you use. As a rough guide, the
+Anthropic or OpenAI API (OpenAI support is beta) directly with your own key, which is
+stored in the Windows Credential Manager, never in a file. You pay your provider for
+what you use. As a rough guide, the
 author's first 249 questions on Claude Sonnet averaged about **$0.04 per question**.
 The chat screen shows a running token and cost meter.
 
@@ -72,7 +73,7 @@ sessions browser, and a settings screen. Dev run (needs Rust + Node):
 cargo tauri dev        # from repo root — spawns the Python sidecar + Vite dev server
 ```
 
-First run: open **Settings → AI / Coach**, paste your Anthropic API key and pick a model.
+First run: open **Settings → AI / Coach**, paste your Anthropic or OpenAI API key and pick a model.
 The key is stored in the OS keyring (via `keyring` — Windows Credential Manager),
 never in a file, and **no environment variables are required**. App data — config,
 laps, telemetry, logs — lives under `%APPDATA%\SimCoach` (override with

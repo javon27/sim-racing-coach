@@ -404,6 +404,7 @@
       corner_naming: settings.corner_naming,
       show_cost: settings.show_cost,
       input_device: settings.input_device,
+      provider: settings.provider,
       model: settings.model,
       coach: settings.coach,
       driver: settings.driver,
@@ -419,17 +420,35 @@
     });
   }
 
+  const PROVIDER_NAMES = { anthropic: "Anthropic", openai: "OpenAI" } as const;
+  const TIER_MODELS = {
+    anthropic: "Deep = Claude Opus 5, Balanced = Claude Sonnet 5, Fast = Claude Haiku 4.5",
+    openai: "Deep = GPT-6.2 Astra, Balanced = GPT-6.2 Sol, Fast = GPT-6.1 Terra",
+  } as const;
+  const LEGACY_TIER = { opus: "deep", sonnet: "balanced", haiku: "fast" } as const;
+  // An older sidecar sends no provider/api_keys_set: Anthropic + api_key_set.
+  const provider = $derived(settings?.provider ?? "anthropic");
+  const keySet = $derived(settings?.api_keys_set?.[provider] ?? settings?.api_key_set ?? false);
+  // Legacy opus/sonnet/haiku display as their tier; nothing is PUT until the user changes the select.
+  const modelTier = $derived(settings ? (LEGACY_TIER[settings.model as keyof typeof LEGACY_TIER] ?? settings.model) : "balanced");
+
   async function saveKey() {
     if (!apiKeyInput.trim()) return;
-    const res = await setApiKey(apiKeyInput);
+    const res = await setApiKey(apiKeyInput, provider);
     apiKeyInput = "";
     keyStatus = "Key saved.";
-    if (settings) settings = { ...settings, api_key_set: res.api_key_set };
+    if (settings) {
+      settings = {
+        ...settings,
+        api_key_set: res.api_key_set,
+        ...(settings.api_keys_set && { api_keys_set: { ...settings.api_keys_set, [provider]: res.api_key_set } }),
+      };
+    }
   }
 
   async function runTestKey() {
     testStatus = null;
-    const res = await testApiKey();
+    const res = await testApiKey(provider);
     testStatus = res.ok ? "✓ valid" : res.error ?? "Key test failed.";
   }
 
@@ -659,12 +678,21 @@
     <section class="grp">
       <h3>AI / Coach</h3>
       <div class="field">
-        <span class="lbl">Model<InfoTip text="Which Claude model answers — Opus (deepest), Sonnet (balanced), Haiku (fastest)." /></span>
+        <span class="lbl">Provider<InfoTip text="Which company's models answer. Each provider needs its own API key." /></span>
         <div class="control">
-          <select bind:value={settings.model} onchange={saveConfig}>
-            <option value="opus">Opus</option>
-            <option value="sonnet">Sonnet</option>
-            <option value="haiku">Haiku</option>
+          <select aria-label="Provider" value={provider} onchange={(e) => { settings = { ...settings!, provider: e.currentTarget.value as "anthropic" | "openai" }; apiKeyInput = ""; keyStatus = null; testStatus = null; saveConfig(); }}>
+            <option value="anthropic">Anthropic</option>
+            <option value="openai">OpenAI (beta)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <span class="lbl">Model<InfoTip text={`How deep the coach thinks vs. how fast it answers. ${TIER_MODELS[provider]}.`} /></span>
+        <div class="control">
+          <select aria-label="Model" value={modelTier} onchange={(e) => { settings = { ...settings!, model: e.currentTarget.value as "deep" | "balanced" | "fast" }; saveConfig(); }}>
+            <option value="deep">Deep</option>
+            <option value="balanced">Balanced</option>
+            <option value="fast">Fast</option>
           </select>
         </div>
       </div>
@@ -701,15 +729,15 @@
         </div>
       </div>
       <div class="field">
-        <span class="lbl">API key<InfoTip text="Your Anthropic API key. Stored in the OS keyring, never in a file. Save, then Test to verify." /></span>
+        <span class="lbl">{PROVIDER_NAMES[provider]} API key<InfoTip text={`Your ${PROVIDER_NAMES[provider]} API key. Stored in the OS keyring, never in a file. Save, then Test to verify.`} /></span>
         <div class="control">
           <input
             type="password"
             aria-label="API key"
-            placeholder="sk-ant-..."
+            placeholder={provider === "openai" ? "sk-..." : "sk-ant-..."}
             bind:value={apiKeyInput}
           />
-          <span class="badge" class:set={settings.api_key_set}>{settings.api_key_set ? "set ✓" : "not set"}</span>
+          <span class="badge" class:set={keySet}>{keySet ? "set ✓" : "not set"}</span>
           <div class="btns">
             <button type="button" class="primary" onclick={saveKey}>Save key</button>
             <button type="button" onclick={runTestKey}>Test key</button>
@@ -1160,7 +1188,7 @@
       </div>
       <div class="field">
         <span class="lbl">API key</span>
-        <div class="control"><span class="val">{settings.api_key_set ? "set ✓" : "not set"}</span></div>
+        <div class="control"><span class="val">{keySet ? "set ✓" : "not set"}</span></div>
       </div>
       <div class="field">
         <span class="lbl">Report a bug<InfoTip text="Opens a prefilled GitHub issue. Attach the session's Export zip (Sessions screen) or server.log." /></span>

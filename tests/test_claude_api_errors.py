@@ -51,7 +51,7 @@ def _run(exc):
 def test_actionable_api_error_is_curated(exc, needle):
     with pytest.raises(CoachUserError, match=needle) as ei:
         _run(exc)
-    assert ei.value.__cause__ is exc
+    assert ei.value.__cause__ is None  # the SDK chain can carry a key into the log
 
 
 def test_other_api_error_stays_masked():
@@ -74,7 +74,7 @@ def test_complete_says_why_too():
     m.client = type("C", (), {"messages": _RaisingCreate(exc)})()
     with pytest.raises(CoachUserError, match="API key") as ei:
         m.complete("sys", [{"role": "user", "content": "q"}])
-    assert ei.value.__cause__ is exc
+    assert ei.value.__cause__ is None  # the SDK chain can carry a key into the log
     m.client = type("C", (), {"messages": _RaisingCreate(
         _status_error(400, "invalid_request_error", "bad"))})()
     with pytest.raises(anthropic.BadRequestError):

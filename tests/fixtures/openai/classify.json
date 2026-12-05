@@ -1,0 +1,137 @@
+{
+ "request": {
+  "model": "gpt-6-luna",
+  "store": false,
+  "include": [
+   "reasoning.encrypted_content"
+  ],
+  "reasoning": {
+   "effort": "low"
+  },
+  "instructions": "Classify the question. Reply with JSON only.",
+  "input": "Is \"why am I slow in T3?\" a setup, driving or race question? Reply as JSON: {\"kind\": \"...\"}",
+  "text": {
+   "format": {
+    "type": "json_object"
+   }
+  }
+ },
+ "final": {
+  "id": "resp_0e7a640bcd38d8d6016b10ea946a6887d294b1ba1b815533f5",
+  "access_programs": null,
+  "created_at": 1796270740.0,
+  "error": null,
+  "incomplete_details": null,
+  "instructions": "Classify the question. Reply with JSON only.",
+  "metadata": {},
+  "model": "gpt-6-luna",
+  "object": "response",
+  "output": [
+   {
+    "id": "rs_0e7a640bcd38d8d6016b10ea95486c87d28e9f4bec83a6b3fb",
+    "summary": [],
+    "type": "reasoning",
+    "content": [],
+    "encrypted_content": "gAAAAABrEOqVBy1I-N8E33DP4kR8Sw1Dw30uI_Mr8M6uZshuvK6eXLDGBWwF0kl5O41hZo39o9vzt2joPmlfbDMWPN1ITsRZk3cZ265CT74Nnfdf20PPPPdeqDddRgghTW3m97H7koAu4IwRT13UQ-UuySGau0FU8My7gw3clmlCy2An0OyMPLb9exuza7bQOOLUb5Np58nDwnP1Av_h0w74dfLH764mzxbLOd9sXsw-wInpPqqCvpyg0G5wXiswY65721W2gTfVo9RRWvazFyLRKXqI1koLcMW3qPjH-iH_clCIN_68vqcLa2c1JCfYJ9oMStZZR75zDOF1zDb0kNMic6RS-dw8zSvTqdYHK14ykux2Tvl5gdAmktx_cO1GLfnYCCG76dKuP6p4iUfvW3uPUoidl_MC2rEKdAkizapEX8iW0SGE6Qs5MVb3fl2kTiD0QrYk5_bN0WoOnXO273UWQn9DqYLXawkLyA_KIBEEJaqQkqoRPjg3xWUgA361H0YjUmKDMNn2tupJaF2oNr4H_jgXCIcR-eNFpcnzqmMAUW2Ibnzef5KVriwd01A1f3jNtfB3Ngl8H3t6YgiNoxK14jsCu_TBeY551ZZu-Bj7mU_oORVeZ73eVPqarF3UdADthYMsppdpFuCDZladJqZf0muOkPDMIMe7hLKupDEcB-3LChWJKDvTrCm4Pf0dngt3lWXYoDaF1VfED7ha3c8ELIeB9-Xk6nkIf35RoCwQApybjh6GSlFIQYIQINJFg5d6jQRIoYctxI9yiOGesZJzX95HaOPdz67yWB9esLNcmg8hejS0-kFABLx4pG7ZDabvP_gIxzNM9-iK-m3tKdyXNT2vwlN6tFLVU5mY1jJfJA0EHPvRF5sYRtZvisQy3NfbURgHZJ_06isEk_SAn6sVjXkVkUXkkrcJ5qEMfGNkBURmwN73IASFSEPzYGsua32tQ3NYvXvTLzwM7UESeLFqUQ2NaDrY5xPCwdByvDrsb0jpE1z4DY91tPEAo9haWZI6gcaBbwF5QEiz_MCOd768ePxaQZp2DLARREo3wQ2KSKYsxEp2NgGOAJjRH2YOS6keUOtIWbNUb738cUw3V7WMfvtQjPG46tomY5KzkxMmsr54lMZ7jEkUYpFu3qQn_bnlYWlK3U_ObG6d1WD_MVsWmoDHfbQ_HFs_k_M-ewtIgRtKmh-j3GaFxxboXwqXJ5wXeA2KI871qUkMUiYXsQFsxmdocSTdYmYbMZUUuKqYQATzztNS4UBGE7Lzzwvm2inChODIkyrO70JgUam5mBKBUUuuTA0gd5U8PosOGjxKIwd0IeiJMYGbV1Am14kbP7nidM94ylp_tGg0XS8mT4GtVzqC_moyStFIX6H14aKPNJUr3TjlQ2BIqG285DB3Wb6_AsGO53LNM79CSYAF0VOYCDr3QImKCFOQ0KXSN5PF4PcnoM6h5F0UfscOC4O71BAlj0MWoLV23e89EZfq48FGxB7hMTwGS4g7FfP_7SlEDEfgHFGoy0KQm_Yf3oITF35KaBrHr9PzWvuCbIjUT06rdyP15G0oHDxt5TPjoxdZ61UP7uuUXVmuiUdDjJF0OK13i-lPMi38Kdf2beLqrAJ9SEMKLGq6UIMFW2yJdL5S3LrXSRvYD2W80Y5Xwo9GrIynVzcR5a3LD_Ou6jaLzjWXt2aUv56BmbdEKKtrwsLJcvwd9KtloR4gS7uIeoBp4nEGgfxjxfyUA_Z1fvFkkDGgYVYvFLFItHjsngb03kyCGLdYBt6AkPiUv7ahWkiYw9qnbnU1gvELhvx8oscBF4P5dZlBzCLGSFFj5E8Jo_YqSFIFjlDlyQrRBNR4wBfE0Fg4rWG2gnNBwOtObq1sKOayPR5BT_S3LQXfJAjl-4zj9dbJSVz9xgEZkW0r2VKCBBEmN1-RFZw3tASuVSsRmLSjpNZONofG_FWPq41cIidkcymc6DTNlvuXNltgcKQGDtp74R_UiSodW-UzfG8EVRiyokZArIJlaI92j2vtrd5rSnU8KEqvn_mGPSCcPTCk8pOlpP2x95LyG6t6l8SUmzLVP7dNYeJqWIoiuMoPqelfbE37se7RaVpqdOqPE3bi5nKBVqkqrsJlKikEy5Kw8V_mx8TfI1-X4WpQIh6WSjbN-pOw7QhB7SoG96WwiOx0kE_y1024EEhMLQWsmqjKOd3gNOta8iQZai5VV5Ba4U5ihyII6jJPV075DT448eos85v5z5plkILxJ2o5VxcQ8bn3g4TbOA0Vf12PDnrjr6aq10X1BvCZtxFs1cdBkj0JdDraFh1IEcHz2mabqokgkcfg59vTWVXGhdX4AQh1Nba7LbKU4uzszl1RoNizPOjhD6R-GQvxnalhw6N-GgRnAnS12gnJBlyONxzaz8PKu-M3--f2tfgZ1h8TdcLF0kdwPSVQDEkEg0WLcvDG56bVB9E3KGZrEfXOSa6-UNDgMmIEcml6EPLf0u8Tro6e_SbaVQxg_zS4jtY4j6h5ovwmCX9zdKwvAe5k0Qfqe7y0STj2sW2SVNMNmIboqn4-xA38j1u989mrbfQ2aaOFyc8Vj78ohhmF0n-d66QBBysSZrtQsYNYEL2-zmOtBWl6iNr4_ZjuSCiiqkoAWyHGdwOwaj7VYs0NYSbSVLlG5RIIC4xLJbTt281IIVGsFQpF9lIbOy8m8cP-tY6zRNSDAwA-DyL1iFfi0feeivxcwdAf5krzJNwmBCkxkZWNxvLK0KpfUFywVdruLh56H2yOoM60JJucFjuUuGLOXXRXtfSY9_kavRRG7P2w22Crg-ex5op8q_YVxaLp7_fWjWAiFgnu9VtzSdYdPOeXtNFCK55xSh9qZKai73KkvU35gBC44ZGJ7txfkW5r18fRGEuEkkHBcwmKUtVSPe0KpP9_wGJy9uAtg3WXRyzf30leXDSWxJpVHplObVDj6W1a85vBqtCsaJPsamx135TMnzjcVUwcGL2E233WEgdTQXRjwZSIHP3DaTNfGz1r7JITU-e3OEiWTO6l_Dlk_jZLZkn9xJtpyShVgB6FP6kydHtaRDpnHet-Fq4iEk5B3tRr489I7md0Jj3HEHqGIx1G4RD9HSExpF7lifeeLfu9gmQ5z7D_9XGpMptCcLezJN0P",
+    "status": null
+   },
+   {
+    "id": "msg_0e7a640bcd38d8d6016b10ea95591c87d2aa80855eff7a1e97",
+    "content": [
+     {
+      "annotations": [],
+      "text": "{\"kind\":\"driving\"}",
+      "type": "output_text",
+      "logprobs": []
+     }
+    ],
+    "role": "assistant",
+    "status": "completed",
+    "type": "message",
+    "phase": "final_answer"
+   }
+  ],
+  "parallel_tool_calls": true,
+  "temperature": 1.0,
+  "tool_choice": "auto",
+  "tools": [],
+  "top_p": 0.98,
+  "background": false,
+  "completed_at": 1796270741.0,
+  "conversation": null,
+  "image": {
+   "context_compression": "disabled"
+  },
+  "input_transformations": [],
+  "max_output_tokens": null,
+  "max_tool_calls": null,
+  "moderation": null,
+  "previous_response_id": null,
+  "prompt": null,
+  "prompt_cache_diagnostics": null,
+  "prompt_cache_key": null,
+  "prompt_cache_options": null,
+  "prompt_cache_retention": "24h",
+  "reasoning": {
+   "context": "all_turns",
+   "effort": "low",
+   "generate_summary": null,
+   "mode": "standard",
+   "summary": null
+  },
+  "safety_identifier": null,
+  "service_tier": "default",
+  "status": "completed",
+  "text": {
+   "format": {
+    "type": "json_object"
+   },
+   "verbosity": "medium"
+  },
+  "tool_usage": {
+   "image_gen": {
+    "input_tokens": 0,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    },
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "cached_tokens": null,
+    "cached_tokens_details": null,
+    "output_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    }
+   },
+   "web_search": {
+    "num_requests": 0
+   }
+  },
+  "top_logprobs": 0,
+  "truncation": "disabled",
+  "usage": {
+   "input_tokens": 47,
+   "input_tokens_details": {
+    "cache_write_tokens": 0,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 0
+    }
+   },
+   "output_tokens": 69,
+   "output_tokens_details": {
+    "reasoning_tokens": 54
+   },
+   "total_tokens": 116
+  },
+  "user": null,
+  "billing": {
+   "payer": "developer"
+  },
+  "frequency_penalty": 0.0,
+  "presence_penalty": 0.0,
+  "store": false
+ }
+}

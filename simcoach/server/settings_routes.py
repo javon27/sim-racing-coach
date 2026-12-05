@@ -12,9 +12,12 @@ from fastapi import Body, HTTPException, Request, Response
 from .. import config, debug_bundle, logging_setup, paths, secrets
 from ..lmu.ingest import ingest_all
 from ..model.base import CoachUserError
-from ..model.factory import make_model
+from ..model.factory import SUPPORTED, make_model
 from ..pronunciations import table_for
 from ..track_lookup import track_slug
+
+# Providers a user can pick / store a key for ("fake" is the test double).
+_PROVIDERS = tuple(p for p in SUPPORTED if p != "fake")
 
 
 def _clamp_tts_cache_mb(voice_cfg: dict) -> int:
@@ -48,8 +51,11 @@ def register(app, deps) -> None:
         if live_build and live_build != cfg.get("lmu_build"):
             config.save_config({"lmu_build": live_build})
             cfg["lmu_build"] = live_build
+        provider = cfg.get("provider")
         cfg.update({
-            "api_key_set": secrets.has_api_key(),
+            # api_key_set = the SELECTED provider has a key (kept for the existing UI)
+            "api_key_set": secrets.has_api_key(provider if provider in _PROVIDERS else "anthropic"),
+            "api_keys_set": {p: secrets.has_api_key(p) for p in _PROVIDERS},
             "data_dir": str(paths.app_data_dir()),
             "app_version": app_version,
             "lmu_build": cfg.get("lmu_build"),
@@ -107,6 +113,11 @@ def register(app, deps) -> None:
     def put_settings(body: dict = Body(...)):
         if len(json.dumps(body).encode("utf-8")) > _MAX_SETTINGS_BODY_BYTES:
             raise HTTPException(413, "settings body too large")
+        # No precedent for enum validation in the whitelist: reject, leave config as is.
+        if "provider" in body and body["provider"] not in _PROVIDERS:
+            raise HTTPException(400, f"provider must be one of {list(_PROVIDERS)}")
+        if "model" in body and not isinstance(body["model"], str):
+            raise HTTPException(400, "model must be a string")
         whitelisted = _whitelist_settings(body)
         config.save_config(whitelisted)
         if "log_level" in whitelisted:
@@ -115,22 +126,33 @@ def register(app, deps) -> None:
 
     @app.post("/settings/api-key")
     def set_api_key(body: dict = Body(...)):
-        key = (body.get("key") or "").strip()
+        key = body.get("key") or ""
+        if isinstance(key, str):
+            key = key.strip()
         if not key:
             raise HTTPException(400, "key is required")
-        secrets.set_api_key(key)
+        if not secrets.valid_key(key):
+            raise HTTPException(400, "That doesn't look like an API key")
+        provider = body.get("provider") or config.load_config().get("provider")
+        if provider not in _PROVIDERS:
+            raise HTTPException(400, f"provider must be one of {list(_PROVIDERS)}")
+        secrets.set_api_key(key, provider)
         return {"api_key_set": True}
 
     @app.post("/settings/test-key")
     def test_key(body: dict = Body(...)):
         # Body(...) required as a CSRF guard (same mechanism as /mapcapture/*,
         # see comment above them). Sharper here than elsewhere: this handler
-        # makes a real, BILLED Anthropic call, so a cross-origin page could loop
+        # makes a real, BILLED provider call, so a cross-origin page could loop
         # it with mode:"no-cors" and burn the user's API credit without ever
         # needing to read a response.
         try:
             cfg = config.load_config()
-            model = make_model(model=cfg.get("model"))
+            # The UI sends its selected provider: the settings PUT may not have landed.
+            provider = body.get("provider")
+            if provider not in _PROVIDERS:
+                provider = cfg.get("provider")
+            model = make_model(provider=provider, model=cfg.get("model"))
             model.complete("ping", [{"role": "user", "content": "ping"}])
             return {"ok": True, "error": None}
         except CoachUserError as e:      # #259: the plain message, not raw SDK text
