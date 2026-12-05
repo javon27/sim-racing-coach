@@ -91,8 +91,18 @@
         If Nestor still shows "No telemetry plugin", restart Le Mans Ultimate so it loads the plugin.
       </p>
     {/if}
+    {#if error}
+      <p class="err">{error}</p>
+    {/if}
     <div class="dialog-actions">
-      <button type="button" class="primary" onclick={onclose}>Done</button>
+      <button
+        type="button"
+        onclick={runInstall}
+        disabled={installing || !effective.bundled}
+      >
+        {installing ? "Reinstalling…" : "Reinstall"}
+      </button>
+      <button type="button" class="primary" onclick={onclose} disabled={installing}>Done</button>
     </div>
   {:else}
     <p>

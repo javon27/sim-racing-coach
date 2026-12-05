@@ -67,7 +67,10 @@ def test_status_missing_then_disabled_then_ready(monkeypatch, fake_lmu: Path, fa
     assert st["enabled"] is True
 
 
-def test_status_recognizes_crewchief_renamed_dll(monkeypatch, fake_lmu: Path, fake_dll: Path):
+def test_status_ignores_crewchief_renamed_dll(monkeypatch, fake_lmu: Path, fake_dll: Path):
+    # Rig-confirmed: CrewChief's LMU.3.8.SharedMemoryMapPlugin.dll does not publish
+    # $rFactor2SMMP_Telemetry$ / $rFactor2SMMP_Scoring$ by default, so Nestor must
+    # still report "missing" and offer to install rFactor2SharedMemoryMapPlugin64.dll.
     monkeypatch.setattr(lmu_plugin, "_is_lmu_running", lambda: False)
     plugins = fake_lmu / "Plugins"
     plugins.mkdir()
@@ -78,9 +81,9 @@ def test_status_recognizes_crewchief_renamed_dll(monkeypatch, fake_lmu: Path, fa
         encoding="utf-8",
     )
     st = lmu_plugin.plugin_status(game_dir=fake_lmu, bundled_dll=fake_dll)
-    assert st["state"] == "ready"
-    assert st["dll_installed"] is True
-    assert st["enabled"] is True
+    assert st["state"] == "missing"
+    assert st["dll_installed"] is False
+    assert st["enabled"] is False
 
 
 def test_install_fresh_creates_dll_and_json(monkeypatch, fake_lmu: Path, fake_dll: Path):

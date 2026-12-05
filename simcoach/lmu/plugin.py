@@ -19,12 +19,8 @@ from .install import lmu_game_dir
 from .smm import _lmu_process_running
 
 PLUGIN_DLL_NAME = "rFactor2SharedMemoryMapPlugin64.dll"
-# CrewChief 4.19.4.0+ ships a renamed copy of the same plugin (LMU.3.8.SharedMemoryMapPlugin.dll).
-# Recognize either as already installed so we don't install a duplicate alongside CrewChief's copy.
-KNOWN_PLUGIN_DLLS = (
-    PLUGIN_DLL_NAME,
-    "LMU.3.8.SharedMemoryMapPlugin.dll",
-)
+# Only check PLUGIN_DLL_NAME: CrewChief 4.19.4.0+'s renamed LMU.3.8.SharedMemoryMapPlugin.dll
+# does NOT publish $rFactor2SMMP_Telemetry$ / $rFactor2SMMP_Scoring$ by default (rig-confirmed).
 BUNDLED_DLL = Path(__file__).resolve().parent / "plugin" / PLUGIN_DLL_NAME
 
 _DEFAULT_PLUGIN_VARS = {
@@ -55,22 +51,17 @@ def _find_custom_plugin_vars(player_dir: Path) -> Path:
     return player_dir / "CustomPluginVariables.JSON"
 
 
-def _find_plugin_key(data: dict, dll_name: str = PLUGIN_DLL_NAME) -> str | None:
-    target = dll_name.lower()
+def _find_plugin_key(data: dict) -> str | None:
+    target = PLUGIN_DLL_NAME.lower()
     for key in data:
         if isinstance(key, str) and key.lower() == target:
             return key
     return None
 
 
-def _installed_dlls(root: Path) -> list[str]:
-    plugins_dir = root / "Plugins"
-    return [name for name in KNOWN_PLUGIN_DLLS if (plugins_dir / name).is_file()]
-
-
-def _read_plugin_enabled(player_dir: Path, dll_names: list[str] | tuple[str, ...] = KNOWN_PLUGIN_DLLS) -> bool | None:
-    """True if CustomPluginVariables.JSON enables any of `dll_names`, False if
-    absent or disabled, None if the file exists but cannot be parsed."""
+def _read_plugin_enabled(player_dir: Path) -> bool | None:
+    """True if CustomPluginVariables.JSON enables rFactor2SharedMemoryMapPlugin64.dll,
+    False if absent or disabled, None if the file exists but cannot be parsed."""
     vars_path = _find_custom_plugin_vars(player_dir)
     if not vars_path.is_file():
         return False
@@ -80,14 +71,11 @@ def _read_plugin_enabled(player_dir: Path, dll_names: list[str] | tuple[str, ...
         return None
     if not isinstance(data, dict):
         return None
-    for dll_name in dll_names:
-        key = _find_plugin_key(data, dll_name)
-        if key is None:
-            continue
-        entry = data.get(key)
-        if isinstance(entry, dict) and entry.get(" Enabled") == 1:
-            return True
-    return False
+    key = _find_plugin_key(data)
+    if key is None:
+        return False
+    entry = data.get(key)
+    return isinstance(entry, dict) and entry.get(" Enabled") == 1
 
 
 def _vc_runtime_present() -> bool:
@@ -131,9 +119,8 @@ def plugin_status(
             "vc_runtime_found": vc_runtime_found,
         }
 
-    present = _installed_dlls(root)
-    dll_installed = bool(present)
-    enabled_raw = _read_plugin_enabled(root / "UserData" / "player", present or KNOWN_PLUGIN_DLLS)
+    dll_installed = (root / "Plugins" / PLUGIN_DLL_NAME).is_file()
+    enabled_raw = _read_plugin_enabled(root / "UserData" / "player")
     enabled = enabled_raw is True
 
     if dll_installed and enabled:
