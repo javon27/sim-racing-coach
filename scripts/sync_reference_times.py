@@ -52,6 +52,7 @@ TRACKS = {
     "monza_curva_grande_circuit": "Monza (curvagrande)",
     "sebring_international_raceway": "Sebring",
     "silverstone_national_circuit": "Silverstone (National)",
+    "watkins_glen_short": "Watkins Glen (short)",
     "weathertech_raceway_laguna_seca": "Laguna Seca",
 }
 
@@ -59,7 +60,9 @@ TRACKS = {
 # names that coach_tools._class_benchmark matches: WEC LMP2 is "LMP2", ELMS is
 # "LMP2_ELMS" (12 s apart at Sarthe, #190), and they are never merged.
 CLASSES = {"LMH": "Hypercar", "LMGT3": "LMGT3", "LMP2wec": "LMP2",
-           "LMP2elms": "LMP2_ELMS", "LMP3": "LMP3", "GTE": "GTE"}
+           "LMP2elms": "LMP2_ELMS", "LMP3": "LMP3", "GTE": "GTE",
+           # The Garage 56 Camaro ZL1: the sheet's "NASCAR", the result log's class.
+           "NASCAR": "Innovative"}
 
 # One sentence in notes.source; CREDIT_PREFIX finds an earlier run's sentence to replace.
 CREDIT_PREFIX = "Reference lap times: "
@@ -69,7 +72,8 @@ CREDIT = (CREDIT_PREFIX + "fastest car per class from the community LMU lap-time
 
 _TIME = re.compile(r"^(\d{1,2}):(\d{2}\.\d{2,3})$")
 _PATCH = re.compile(r"^(\d+)\.(\d+)")
-MIN_LAP_S = 30.0   # no LMU layout laps faster; a shorter "time" is a sheet typo
+MIN_PATCH = (1, 4)  # oldest sheet patch still a current benchmark; raise when 1.4+ rows go stale
+MIN_LAP_S = 30.0  # no LMU layout laps faster; a shorter "time" is a sheet typo
 
 
 def _plausible(time: str) -> bool:
@@ -81,9 +85,10 @@ def _plausible(time: str) -> bool:
 
 def parse_laptimes(text: str) -> dict[tuple[str, str], str]:
     """{(sheet track, sheet class): 'm:ss.ss'} from the Laptimes tab CSV, keeping only
-    rows on the NEWEST patch in the sheet: an older-patch row (the GTE times are 0.5+ to
-    1.2+ while every other class is 1.4+) is stale, so it is cut, not shipped as a
-    current benchmark. Columns are found by the header row (Track / Patch / Laptime),
+    rows on patch MIN_PATCH or newer: an older-patch row (the GTE times are 0.5+ to
+    1.2+) is stale, so it is cut, not shipped as a current benchmark. Not "newest patch
+    only": the 2026-12 sheet re-timed just the Camaro and the new tracks on 1.5+, and
+    that rule dropped every 1.4+ benchmark. Columns are found by the header row (Track / Patch / Laptime),
     not by position. Raises ValueError when the header is missing or a track/class
     appears twice, so a re-laid-out sheet fails loudly instead of writing junk."""
     rows = list(csv.reader(io.StringIO(text)))
@@ -109,8 +114,7 @@ def parse_laptimes(text: str) -> dict[tuple[str, str], str]:
         if (track, cls) in found:
             raise ValueError(f"{track} {cls} appears twice in the sheet")
         found[(track, cls)] = (time, (int(version[1]), int(version[2])))
-    newest = max((v for _, v in found.values()), default=None)
-    return {k: t for k, (t, v) in found.items() if v == newest}
+    return {k: t for k, (t, v) in found.items() if v >= MIN_PATCH}
 
 
 def sheet_updated(text: str) -> str:

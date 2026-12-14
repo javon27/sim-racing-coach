@@ -9679,5 +9679,17 @@
   ],
   "length": 3929.82,
   "rotation": 0.0,
-  "built_from": "live_laps"
+  "built_from": "live_laps",
+  "notes": {
+    "reference_times": {
+      "Hypercar": "0:58.28",
+      "LMGT3": "1:07.47",
+      "LMP2": "1:00.97",
+      "LMP2_ELMS": "0:58.56",
+      "LMP3": "1:03.41",
+      "Innovative": "1:07.34"
+    },
+    "source": "Reference lap times: fastest car per class from the community LMU lap-time sheet by ohne_speed (youtube.com/@ohne_speed; sources beAlien, Hymo, GoSetups), sheet updated 2026-12-13.",
+    "corners": {}
+  }
 }

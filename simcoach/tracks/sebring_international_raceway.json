@@ -9819,13 +9819,14 @@
       "8-9": "The Fangio chicane, flat out in normal conditions. Take the shortest, smoothest line and keep the steering inputs gentle; there is often traffic here. A Hypercar gains more time than a GT3 here thanks to its downforce."
     },
     "reference_times": {
-      "Hypercar": "1:44.95",
+      "Hypercar": "1:44.88",
       "LMGT3": "1:59.58",
-      "LMP2": "1:50.05",
-      "LMP2_ELMS": "1:45.20",
-      "LMP3": "1:53.18"
+      "LMP2": "1:49.29",
+      "LMP2_ELMS": "1:45.00",
+      "LMP3": "1:53.10",
+      "Innovative": "1:57.70"
     },
-    "source": "https://lemansultimate.wiki.gg/wiki/Track_Guide:_Sebring (LMU wiki track guide; paraphrased) Reference lap times: fastest car per class from the community LMU lap-time sheet by ohne_speed (youtube.com/@ohne_speed; sources beAlien, Hymo, GoSetups), sheet updated 2026-10-30."
+    "source": "https://lemansultimate.wiki.gg/wiki/Track_Guide:_Sebring (LMU wiki track guide; paraphrased) Reference lap times: fastest car per class from the community LMU lap-time sheet by ohne_speed (youtube.com/@ohne_speed; sources beAlien, Hymo, GoSetups), sheet updated 2026-12-13."
   },
   "pronunciations": {
     "Big Bend": "bˈɪɡ bˈɛnd",
