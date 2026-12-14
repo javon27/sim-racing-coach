@@ -79,6 +79,7 @@ BAKED_MAPS = [
     "monza_curva_grande_circuit",
     "sebring_international_raceway",
     "silverstone_national_circuit",
+    "watkins_glen_short",
     "weathertech_raceway_laguna_seca",
 ]
 
